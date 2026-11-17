@@ -1,0 +1,84 @@
+server:
+  port: 8100
+
+spring:
+  application:
+    name: currency-conversion-service
+  profiles:
+    active: dev
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    consumer:
+      group-id: currency-conversion-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2000ms
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URI:http://localhost:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      currencyExchangeService:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        register-health-indicator: true
+  retry:
+    instances:
+      currencyExchangeService:
+        max-attempts: 3
+        wait-duration: 500ms
+  ratelimiter:
+    instances:
+      currencyExchangeService:
+        limit-for-period: 50
+        limit-refresh-period: 1s
+  bulkhead:
+    instances:
+      currencyExchangeService:
+        max-concurrent-calls: 25
+        max-wait-duration: 100ms
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+app:
+  kafka:
+    topics:
+      rate-stream: currency.rates.stream
+      conversion-orders: currency.conversion.orders
+      ingress-queue: currency.conversion.ingress.queue
+  outbox:
+    poll-interval-ms: 2000

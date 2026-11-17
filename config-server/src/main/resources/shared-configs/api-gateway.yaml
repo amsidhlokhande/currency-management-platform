@@ -1,0 +1,5 @@
+gateway:
+  rate-limiter:
+    replenishRate: 1200
+    burstCapacity: 2000
+    requestedTokens: 1

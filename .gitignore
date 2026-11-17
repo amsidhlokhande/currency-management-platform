@@ -1,0 +1,75 @@
+# ==============================================================================
+# Enterprise Git Ignore Rules: Currency Management Platform
+# ==============================================================================
+
+# Compiled Java Class & Package Files
+*.class
+*.war
+*.ear
+*.nar
+*.jar
+!**/src/**/libs/*.jar
+
+# Maven Build Artifacts & Output
+target/
+**/target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# IntelliJ IDEA IDE Configurations
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+**/out/
+
+# Eclipse IDE
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+
+# Visual Studio Code
+.vscode/
+
+# Logs & Diagnostics
+*.log
+logs/
+**/logs/
+*.hprof
+hs_err_pid*
+replay_pid*
+
+# OS Specific Temporary Files (Windows, macOS, Linux)
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# Testing & Performance Profiling Artifacts
+load-test-results.json
+load-test-metrics.json
+*.dump
+*.dumpstream
+
+# Local In-Memory & Database Storage Files
+*.db
+testdb*
+convtestdb*
+mysql_data/
+**/mysql_data/

@@ -1,0 +1,81 @@
+server:
+  port: 8080
+  netty:
+    connection-timeout: 5000ms
+    accept-backlog: 1024
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: 2000
+        response-timeout: 5s
+        pool:
+          type: ELASTIC
+          max-connections: 2000
+          acquire-timeout: 45000
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: currency-exchange-route
+          uri: lb://currency-exchange-service
+          predicates:
+            - Path=/api/v1/currency-exchange/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: ${GATEWAY_REPLENISH_RATE:1200}
+                redis-rate-limiter.burstCapacity: ${GATEWAY_BURST_CAPACITY:2000}
+                redis-rate-limiter.requestedTokens: 1
+                key-resolver: "#{@ipKeyResolver}"
+
+        - id: currency-conversion-route
+          uri: lb://currency-conversion-service
+          predicates:
+            - Path=/api/v1/currency-conversion/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: ${GATEWAY_REPLENISH_RATE:1200}
+                redis-rate-limiter.burstCapacity: ${GATEWAY_BURST_CAPACITY:2000}
+                redis-rate-limiter.requestedTokens: 1
+                key-resolver: "#{@ipKeyResolver}"
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2000ms
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URI:http://localhost:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+
+gateway:
+  async-queue:
+    enabled: true
+    topic: currency.conversion.ingress.queue
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always

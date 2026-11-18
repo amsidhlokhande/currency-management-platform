@@ -63,6 +63,166 @@ mvn clean deploy -DskipTests -s settings-artifactory.xml
 
 ---
 
+## 3.3 Docker Image Building & Docker Hub Registry Publishing
+
+Each microservice contains a production-grade, hardened `Dockerfile` based on `eclipse-temurin:21-jre-alpine` running as an unprivileged user (`appuser`).
+
+### 1. Anatomy of the Service Dockerfile
+```dockerfile
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+USER appuser:appgroup
+COPY target/*.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=75.0", "-jar", "app.jar"]
+```
+
+### 2. Step-by-Step Build, Tag & Push Workflow
+
+#### Step A: Authenticate to Docker Hub
+```powershell
+docker login -u "<YOUR_DOCKERHUB_USERNAME>"
+```
+
+#### Step B: Compile and Package Fat JARs from Parent POM
+```powershell
+$env:JAVA_HOME = "C:\Users\amsid\jdks\jdk21"
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+
+mvn clean package -DskipTests
+```
+
+#### Step C: Build and Tag Each Microservice Image
+Set your Docker Hub username and version:
+```powershell
+$DOCKER_USER = "<YOUR_DOCKERHUB_USERNAME>"
+$VERSION = "1.0.0"
+
+$services = @(
+    "discovery-server",
+    "config-server",
+    "currency-exchange-service",
+    "currency-conversion-service",
+    "api-gateway"
+)
+
+foreach ($svc in $services) {
+    Write-Host "🐳 Building and tagging $svc..." -ForegroundColor Cyan
+    docker build -t "${DOCKER_USER}/${svc}:${VERSION}" -t "${DOCKER_USER}/${svc}:latest" "./$svc"
+}
+```
+
+#### Step D: Push Images to Docker Hub Repository
+```powershell
+foreach ($svc in $services) {
+    Write-Host "🚀 Pushing ${DOCKER_USER}/${svc}:${VERSION} to Docker Hub..." -ForegroundColor Green
+    docker push "${DOCKER_USER}/${svc}:${VERSION}"
+    docker push "${DOCKER_USER}/${svc}:latest"
+}
+```
+
+### 3. Alternative: Build and Push Directly via Maven Buildpacks
+Spring Boot's `spring-boot-maven-plugin` can build and push OCI images directly without writing Docker CLI commands:
+```powershell
+mvn spring-boot:build-image `
+  -Dspring-boot.build-image.imageName="docker.io/<YOUR_DOCKERHUB_USERNAME>/%a:1.0.0" `
+  -Dspring-boot.build-image.publish=true `
+  -DskipTests
+```
+
+---
+
+## 3.4 Centralized Google Jib Containerization & `jib.skip` Flag
+
+The platform centrally configures the **Google Container Tools Jib Maven Plugin** (`jib-maven-plugin`) in the root parent POM (`corporate-microservice-parent`). Jib builds daemonless, reproducible, multi-layered OCI container images without requiring a Docker daemon or Dockerfile.
+
+### 1. Central POM Configuration
+In root `pom.xml`:
+```xml
+<properties>
+    <jib-maven-plugin.version>3.4.4</jib-maven-plugin.version>
+    <jib.skip>false</jib.skip>
+    <docker.image.prefix>amsidh</docker.image.prefix>
+    <docker.image.tag>${project.version}</docker.image.tag>
+    <jib.from.image>eclipse-temurin:21-jre-alpine</jib.from.image>
+</properties>
+
+<build>
+    <pluginManagement>
+        <plugins>
+            <plugin>
+                <groupId>com.google.cloud.tools</groupId>
+                <artifactId>jib-maven-plugin</artifactId>
+                <version>${jib-maven-plugin.version}</version>
+                <configuration>
+                    <skip>${jib.skip}</skip>
+                    <from>
+                        <image>${jib.from.image}</image>
+                    </from>
+                    <to>
+                        <image>${docker.image.prefix}/${project.artifactId}</image>
+                        <tags>
+                            <tag>${docker.image.tag}</tag>
+                            <tag>latest</tag>
+                        </tags>
+                    </to>
+                    <container>
+                        <jvmFlags>
+                            <jvmFlag>-XX:+UseContainerSupport</jvmFlag>
+                            <jvmFlag>-XX:MaxRAMPercentage=75.0</jvmFlag>
+                        </jvmFlags>
+                        <creationTime>USE_CURRENT_TIMESTAMP</creationTime>
+                    </container>
+                </configuration>
+            </plugin>
+        </plugins>
+    </pluginManagement>
+    <plugins>
+        <plugin>
+            <groupId>com.google.cloud.tools</groupId>
+            <artifactId>jib-maven-plugin</artifactId>
+        </plugin>
+    </plugins>
+</build>
+```
+
+### 2. Skipping or Enabling Jib per Microservice (`jib.skip`)
+Each child service inherits the plugin automatically. You can toggle Jib containerization per service or dynamically across the reactor:
+
+- **Permanently Skip a Specific Service**:
+  Add `<jib.skip>true</jib.skip>` to that microservice's child `pom.xml`:
+  ```xml
+  <properties>
+      <jib.skip>true</jib.skip>
+  </properties>
+  ```
+- **CLI Flag to Skip All Services**:
+  ```powershell
+  mvn compile jib:dockerBuild '-Djib.skip=true' -DskipTests
+  ```
+- **CLI Flag to Enable/Build a Specific Service Only**:
+  ```powershell
+  mvn compile jib:dockerBuild -pl :api-gateway '-Djib.skip=false' -DskipTests
+  ```
+
+### 3. Jib Build & Push Commands
+
+- **Build to Local Docker Daemon (Docker Desktop)**:
+  ```powershell
+  mvn compile jib:dockerBuild -DskipTests
+  ```
+- **Build and Push Directly to Docker Hub (No Docker daemon needed)**:
+  ```powershell
+  mvn compile jib:build `
+    -Ddocker.image.prefix="<YOUR_DOCKERHUB_USERNAME>" `
+    -Djib.to.auth.username="<YOUR_DOCKERHUB_USERNAME>" `
+    -Djib.to.auth.password="<YOUR_DOCKERHUB_PASSWORD>" `
+    -DskipTests
+  ```
+
+---
+
 ## 4. Multi-Target Deployment Methodologies
 
 ### Method 1: Local Windows Laptop Setup (with Kafka, Redis & MySQL)

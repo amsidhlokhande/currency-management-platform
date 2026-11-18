@@ -34,13 +34,36 @@ In this phase, **Agent 4 (DevOps Engineer)** publishes the centralized Parent PO
 
 ---
 
-### Step 4.3: Target 2 - Standalone Docker Desktop Containers
-1. Generate multi-stage `Dockerfile` in each microservice root directory:
-   - Stage 1: `maven:3.9.6-eclipse-temurin-21-alpine` for building the artifact.
-   - Stage 2: `eclipse-temurin:21-jre-alpine` for production runtime.
-   - Runs under non-root user (`USER appuser`).
-   - JVM container flags: `-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0`.
-2. Provide step-by-step PowerShell commands for building, tagging, and running individual containers.
+### Step 4.3: Target 2 - Docker Image Building, Tagging & Docker Hub Registry Publishing
+1. Each microservice directory contains a hardened, multi-stage/alpine `Dockerfile` (`eclipse-temurin:21-jre-alpine` + unprivileged `appuser`).
+2. Build and package all modules with Java 21:
+   ```powershell
+   mvn clean package -DskipTests
+   ```
+3. Build and tag images with your Docker Hub repository:
+   ```powershell
+   docker login -u "<YOUR_DOCKERHUB_USERNAME>"
+   
+   $modules = @("discovery-server", "config-server", "currency-exchange-service", "currency-conversion-service", "api-gateway")
+   foreach ($mod in $modules) {
+       docker build -t "<YOUR_DOCKERHUB_USERNAME>/${mod}:1.0.0" -t "<YOUR_DOCKERHUB_USERNAME>/${mod}:latest" "./$mod"
+   }
+   ```
+4. Push all images to Docker Hub repository:
+   ```powershell
+   foreach ($mod in $modules) {
+       docker push "<YOUR_DOCKERHUB_USERNAME>/${mod}:1.0.0"
+       docker push "<YOUR_DOCKERHUB_USERNAME>/${mod}:latest"
+   }
+   ```
+5. Or run the turnkey automation script:
+   ```powershell
+   .\scripts\build-and-push-docker.ps1 -DockerHubUsername "<YOUR_DOCKERHUB_USERNAME>" -Version "1.0.0"
+   ```
+6. **Daemonless Build & Push via Centralized Google Jib**:
+   - Build to local Docker Desktop: `mvn compile jib:dockerBuild -DskipTests`
+   - Build & Push to Docker Hub: `mvn compile jib:build -Ddocker.image.prefix="<YOUR_USER>" -Djib.to.auth.username="<YOUR_USER>" -Djib.to.auth.password="<PASS>" -DskipTests`
+   - Skip per microservice: Add `<jib.skip>true</jib.skip>` in child `pom.xml`, or pass CLI flag `'-Djib.skip=true'`.
 
 ---
 

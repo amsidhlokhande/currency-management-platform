@@ -29,6 +29,13 @@
         <logstash-logback.version>7.4</logstash-logback.version>
         <micrometer-tracing.version>1.3.5</micrometer-tracing.version>
         <opentelemetry.version>1.38.0</opentelemetry.version>
+
+        <!-- Jib Container Packaging & Docker Hub Registry Properties -->
+        <jib-maven-plugin.version>3.4.4</jib-maven-plugin.version>
+        <jib.skip>false</jib.skip>
+        <docker.image.prefix>amsidh</docker.image.prefix>
+        <docker.image.tag>${project.version}</docker.image.tag>
+        <jib.from.image>eclipse-temurin:21-jre-alpine</jib.from.image>
     </properties>
 
     <modules>
@@ -169,7 +176,39 @@
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>3.3.1</version>
                 </plugin>
+                <!-- Central Jib Plugin Configuration for OCI Container Build & Push -->
+                <plugin>
+                    <groupId>com.google.cloud.tools</groupId>
+                    <artifactId>jib-maven-plugin</artifactId>
+                    <version>${jib-maven-plugin.version}</version>
+                    <configuration>
+                        <skip>${jib.skip}</skip>
+                        <from>
+                            <image>${jib.from.image}</image>
+                        </from>
+                        <to>
+                            <image>${docker.image.prefix}/${project.artifactId}</image>
+                            <tags>
+                                <tag>${docker.image.tag}</tag>
+                                <tag>latest</tag>
+                            </tags>
+                        </to>
+                        <container>
+                            <jvmFlags>
+                                <jvmFlag>-XX:+UseContainerSupport</jvmFlag>
+                                <jvmFlag>-XX:MaxRAMPercentage=75.0</jvmFlag>
+                            </jvmFlags>
+                            <creationTime>USE_CURRENT_TIMESTAMP</creationTime>
+                        </container>
+                    </configuration>
+                </plugin>
             </plugins>
         </pluginManagement>
+        <plugins>
+            <plugin>
+                <groupId>com.google.cloud.tools</groupId>
+                <artifactId>jib-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
     </build>
 </project>

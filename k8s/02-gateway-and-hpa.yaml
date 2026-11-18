@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: api-gateway
-          image: amsid/api-gateway:1.0.0
+          image: api-gateway:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080

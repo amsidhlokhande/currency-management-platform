@@ -33,7 +33,7 @@
         <!-- Jib Container Packaging & Docker Hub Registry Properties -->
         <jib-maven-plugin.version>3.4.4</jib-maven-plugin.version>
         <jib.skip>false</jib.skip>
-        <docker.image.prefix>amsidh</docker.image.prefix>
+        <docker.image.prefix>amsidhlokhande</docker.image.prefix>
         <docker.image.tag>${project.version}</docker.image.tag>
         <jib.from.image>eclipse-temurin:21-jre-alpine</jib.from.image>
     </properties>
@@ -185,6 +185,10 @@
                         <skip>${jib.skip}</skip>
                         <from>
                             <image>${jib.from.image}</image>
+                            <auth>
+                                <username>${env.DOCKER_USERNAME}</username>
+                                <password>${env.DOCKER_PASSWORD}</password>
+                            </auth>
                         </from>
                         <to>
                             <image>${docker.image.prefix}/${project.artifactId}</image>
@@ -192,6 +196,10 @@
                                 <tag>${docker.image.tag}</tag>
                                 <tag>latest</tag>
                             </tags>
+                            <auth>
+                                <username>${env.DOCKER_USERNAME}</username>
+                                <password>${env.DOCKER_PASSWORD}</password>
+                            </auth>
                         </to>
                         <container>
                             <jvmFlags>
@@ -211,4 +219,50 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- Profile 1: Build Docker container image locally into Docker daemon without pushing -->
+        <profile>
+            <id>docker-local</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>com.google.cloud.tools</groupId>
+                        <artifactId>jib-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>jib-docker-local</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>dockerBuild</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <!-- Profile 2: Build and push Docker container image directly to Docker Hub registry -->
+        <profile>
+            <id>docker-push</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>com.google.cloud.tools</groupId>
+                        <artifactId>jib-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>jib-docker-push</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>build</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

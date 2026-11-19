@@ -22,7 +22,10 @@ if (Test-Path "C:\Users\amsid\jdks\jdk21") {
     $env:JAVA_HOME = "C:\Users\amsid\jdks\jdk21"
     $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 }
-$javaVer = java -version 2>&1 | Select-Object -First 1
+$prevEAP = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
+$javaVer = (java -version 2>&1) | Select-Object -First 1
+$ErrorActionPreference = $prevEAP
 Write-Host "[JAVA] Using Java: $javaVer" -ForegroundColor Green
 Write-Host "[MAVEN] Compiling and packaging services with Maven..." -ForegroundColor Cyan
 mvn clean package -DskipTests
@@ -45,11 +48,14 @@ Start-Sleep -Seconds 15
 
 kubectl apply -f k8s/04-microservices.yaml
 kubectl apply -f k8s/02-gateway-and-hpa.yaml
+kubectl apply -f k8s/05-kubernetes-dashboard.yaml
 
 Write-Host "`n[SUCCESS] All manifests applied successfully!" -ForegroundColor Green
 Write-Host "----------------------------------------------------------"
 kubectl get pods -n currency-platform
 Write-Host "----------------------------------------------------------"
-Write-Host "API Gateway:        http://localhost:8080" -ForegroundColor Cyan
-Write-Host "Eureka Dashboard:   http://localhost:8761" -ForegroundColor Cyan
-Write-Host "To monitor pods:    kubectl get pods -n currency-platform -w" -ForegroundColor Gray
+Write-Host "API Gateway:          http://localhost:8080" -ForegroundColor Cyan
+Write-Host "Eureka Dashboard:     http://localhost:8761" -ForegroundColor Cyan
+Write-Host "K8s Dashboard:        https://localhost:8443" -ForegroundColor Green
+Write-Host "Get Dashboard Token:  powershell -ExecutionPolicy Bypass -File .\scripts\get-dashboard-token.ps1" -ForegroundColor Yellow
+Write-Host "To monitor pods:      kubectl get pods -n currency-platform -w" -ForegroundColor Gray

@@ -2,6 +2,7 @@
 $ErrorActionPreference = "Continue"
 
 Write-Host "🗑️ Deleting currency-platform Kubernetes resources..." -ForegroundColor Yellow
+kubectl delete -f k8s/05-kubernetes-dashboard.yaml --ignore-not-found
 kubectl delete -f k8s/02-gateway-and-hpa.yaml
 kubectl delete -f k8s/04-microservices.yaml
 kubectl delete -f k8s/03-infrastructure.yaml

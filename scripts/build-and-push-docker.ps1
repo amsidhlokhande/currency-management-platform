@@ -38,7 +38,10 @@ if (Test-Path "C:\Users\amsid\jdks\jdk21") {
     $env:JAVA_HOME = "C:\Users\amsid\jdks\jdk21"
     $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 }
-$javaVer = java -version 2>&1 | Select-Object -First 1
+$prevEAP = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
+$javaVer = (java -version 2>&1) | Select-Object -First 1
+$ErrorActionPreference = $prevEAP
 Write-Host "[JAVA] Using Java: $javaVer" -ForegroundColor Green
 
 # 3. Compile and package fat JARs using Maven

@@ -103,6 +103,8 @@ spec:
           env:
             - name: SPRING_PROFILES_ACTIVE
               value: "prod"
+            - name: SPRING_JPA_HIBERNATE_DDL_AUTO
+              value: "update"
             - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
               value: "http://discovery-service:8761/eureka/"
             - name: SPRING_DATASOURCE_URL
@@ -156,6 +158,8 @@ spec:
           env:
             - name: SPRING_PROFILES_ACTIVE
               value: "prod"
+            - name: SPRING_JPA_HIBERNATE_DDL_AUTO
+              value: "update"
             - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
               value: "http://discovery-service:8761/eureka/"
             - name: SPRING_DATASOURCE_URL

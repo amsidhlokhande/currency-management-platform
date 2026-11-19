@@ -133,93 +133,165 @@ mvn spring-boot:build-image `
 
 ---
 
-## 3.4 Centralized Google Jib Containerization & `jib.skip` Flag
+## 3.4 Centralized Google Jib Containerization & High-Speed Workflows
 
-The platform centrally configures the **Google Container Tools Jib Maven Plugin** (`jib-maven-plugin`) in the root parent POM (`corporate-microservice-parent`). Jib builds daemonless, reproducible, multi-layered OCI container images without requiring a Docker daemon or Dockerfile.
+The platform centrally configures the **Google Container Tools Jib Maven Plugin** (`jib-maven-plugin`) in the root parent POM (`corporate-microservice-parent`). Jib constructs daemonless, reproducible, multi-layered OCI container images directly from `.class` files and dependencies without requiring Dockerfiles or a Docker daemon.
 
-### 1. Central POM Configuration
-In root `pom.xml`:
+### 1. Central POM Configuration with Docker Registry Authentication
+Authentication for pulling base images and pushing service images is centrally wired to the `DOCKER_USERNAME` and `DOCKER_PASSWORD` environment variables in the root [pom.xml](file:///C:/Users/amsid/projects/java_projects/currency-management-service/pom.xml):
+
 ```xml
-<properties>
-    <jib-maven-plugin.version>3.4.4</jib-maven-plugin.version>
-    <jib.skip>false</jib.skip>
-    <docker.image.prefix>amsidh</docker.image.prefix>
-    <docker.image.tag>${project.version}</docker.image.tag>
-    <jib.from.image>eclipse-temurin:21-jre-alpine</jib.from.image>
-</properties>
-
-<build>
-    <pluginManagement>
-        <plugins>
-            <plugin>
-                <groupId>com.google.cloud.tools</groupId>
-                <artifactId>jib-maven-plugin</artifactId>
-                <version>${jib-maven-plugin.version}</version>
-                <configuration>
-                    <skip>${jib.skip}</skip>
-                    <from>
-                        <image>${jib.from.image}</image>
-                    </from>
-                    <to>
-                        <image>${docker.image.prefix}/${project.artifactId}</image>
-                        <tags>
-                            <tag>${docker.image.tag}</tag>
-                            <tag>latest</tag>
-                        </tags>
-                    </to>
-                    <container>
-                        <jvmFlags>
-                            <jvmFlag>-XX:+UseContainerSupport</jvmFlag>
-                            <jvmFlag>-XX:MaxRAMPercentage=75.0</jvmFlag>
-                        </jvmFlags>
-                        <creationTime>USE_CURRENT_TIMESTAMP</creationTime>
-                    </container>
-                </configuration>
-            </plugin>
-        </plugins>
-    </pluginManagement>
-    <plugins>
-        <plugin>
-            <groupId>com.google.cloud.tools</groupId>
-            <artifactId>jib-maven-plugin</artifactId>
-        </plugin>
-    </plugins>
-</build>
+<plugin>
+    <groupId>com.google.cloud.tools</groupId>
+    <artifactId>jib-maven-plugin</artifactId>
+    <version>${jib-maven-plugin.version}</version>
+    <configuration>
+        <skip>${jib.skip}</skip>
+        <from>
+            <image>${jib.from.image}</image>
+            <auth>
+                <username>${env.DOCKER_USERNAME}</username>
+                <password>${env.DOCKER_PASSWORD}</password>
+            </auth>
+        </from>
+        <to>
+            <image>${docker.image.prefix}/${project.artifactId}</image>
+            <tags>
+                <tag>${docker.image.tag}</tag>
+                <tag>latest</tag>
+            </tags>
+            <auth>
+                <username>${env.DOCKER_USERNAME}</username>
+                <password>${env.DOCKER_PASSWORD}</password>
+            </auth>
+        </to>
+        <container>
+            <jvmFlags>
+                <jvmFlag>-XX:+UseContainerSupport</jvmFlag>
+                <jvmFlag>-XX:MaxRAMPercentage=75.0</jvmFlag>
+            </jvmFlags>
+            <creationTime>USE_CURRENT_TIMESTAMP</creationTime>
+        </container>
+    </configuration>
+</plugin>
 ```
 
-### 2. Skipping or Enabling Jib per Microservice (`jib.skip`)
-Each child service inherits the plugin automatically. You can toggle Jib containerization per service or dynamically across the reactor:
+---
 
-- **Permanently Skip a Specific Service**:
-  Add `<jib.skip>true</jib.skip>` to that microservice's child `pom.xml`:
-  ```xml
-  <properties>
-      <jib.skip>true</jib.skip>
-  </properties>
-  ```
-- **CLI Flag to Skip All Services**:
-  ```powershell
-  mvn compile jib:dockerBuild '-Djib.skip=true' -DskipTests
-  ```
-- **CLI Flag to Enable/Build a Specific Service Only**:
-  ```powershell
-  mvn compile jib:dockerBuild -pl :api-gateway '-Djib.skip=false' -DskipTests
-  ```
+### 2. Dedicated Maven Profiles
 
-### 3. Jib Build & Push Commands
+The root `pom.xml` defines two dedicated lifecycle-bound profiles so that developers can choose when to containerize during normal lifecycle runs (`package`/`install`):
 
-- **Build to Local Docker Daemon (Docker Desktop)**:
-  ```powershell
-  mvn compile jib:dockerBuild -DskipTests
-  ```
-- **Build and Push Directly to Docker Hub (No Docker daemon needed)**:
-  ```powershell
-  mvn compile jib:build `
-    -Ddocker.image.prefix="<YOUR_DOCKERHUB_USERNAME>" `
-    -Djib.to.auth.username="<YOUR_DOCKERHUB_USERNAME>" `
-    -Djib.to.auth.password="<YOUR_DOCKERHUB_PASSWORD>" `
-    -DskipTests
-  ```
+```xml
+<profiles>
+    <!-- Profile 1: Build image into local Docker daemon (No push to Docker Hub) -->
+    <profile>
+        <id>docker-local</id>
+        <build>
+            <plugins>
+                <plugin>
+                    <groupId>com.google.cloud.tools</groupId>
+                    <artifactId>jib-maven-plugin</artifactId>
+                    <executions>
+                        <execution>
+                            <id>jib-docker-local</id>
+                            <phase>package</phase>
+                            <goals>
+                                <goal>dockerBuild</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+            </plugins>
+        </build>
+    </profile>
+
+    <!-- Profile 2: Build and push directly to Docker Hub registry -->
+    <profile>
+        <id>docker-push</id>
+        <build>
+            <plugins>
+                <plugin>
+                    <groupId>com.google.cloud.tools</groupId>
+                    <artifactId>jib-maven-plugin</artifactId>
+                    <executions>
+                        <execution>
+                            <id>jib-docker-push</id>
+                            <phase>package</phase>
+                            <goals>
+                                <goal>build</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+            </plugins>
+        </build>
+    </profile>
+</profiles>
+```
+
+---
+
+### 3. Execution Commands by Scenario
+
+#### Scenario A: Build and Push All Images to Docker Hub (Full Lifecycle)
+```powershell
+mvn clean install -Pdocker-push -DskipTests -T 1C
+```
+* **What happens**: Runs clean, compile, package, and triggers `jib:build` for each microservice simultaneously across CPU cores. The parent POM (`corporate-microservice-parent`) automatically detects `<packaging>pom</packaging>` and skips itself.
+
+#### Scenario B: Build Images Locally into Local Docker Daemon (Do NOT Push)
+```powershell
+mvn clean install -Pdocker-local -DskipTests -T 1C
+```
+* **What happens**: Triggers `jib:dockerBuild` on each microservice, loading images directly into your local Docker daemon (`docker images` will display all 5 services with both `${project.version}` and `latest` tags).
+
+#### Scenario C: Push Existing Images Without Rebuilding or Recompiling
+In Maven, when lifecycle phases (`clean`, `compile`, `package`) are omitted, Maven will **not** recompile or repackage:
+```powershell
+mvn jib:build -DskipTests -T 1C
+```
+* **What happens**: Jib reads existing `target/classes` and cached layer digests from `~/.cache/google-cloud-tools-java/jib`. It bypasses compilation entirely and immediately pushes image layers to Docker Hub.
+
+*Alternatively, if images are already present in the local Docker daemon:*
+```powershell
+"discovery-server", "config-server", "api-gateway", "currency-exchange-service", "currency-conversion-service" | ForEach-Object {
+    docker push "amsidh/${_}:1.0.0"
+    docker push "amsidh/${_}:latest"
+}
+```
+
+---
+
+### 4. High-Performance Build & Containerization Optimizations
+
+| Technique | Command / Setting | Why It Reduces Time |
+| :--- | :--- | :--- |
+| **Bypass Fat JAR Repackaging** | `mvn compile jib:build -DskipTests -T 1C` | Jib reads raw `.class` files; skipping `spring-boot:repackage` and `jar:jar` saves 10–15s per service (60–75% speedup). |
+| **Optimal Thread Allocation** | `-T 1C` (or `-T 5`) | Multi-threaded reactor builds all 5 microservices in parallel across CPU cores without the CPU thrashing of `-T 32`. |
+| **Omit `clean` for Incremental Builds** | Drop `clean` | Maven incrementally compiles only modified `.java` files; Jib reuses unchanged cached layers in 2–3s. |
+| **Independent Single Service Build** | `-pl <service-name> -am` | Containerizes only the modified microservice without rebuilding unaffected services. |
+
+#### Single Service Fast-Build Example:
+```powershell
+# Fast build & push only Currency Exchange Service
+mvn compile jib:build -pl currency-exchange-service -am -DskipTests
+```
+
+#### Parallel Multi-Process PowerShell Script:
+```powershell
+# Launch independent parallel workers per service
+$services = @("discovery-server", "config-server", "api-gateway", "currency-exchange-service", "currency-conversion-service")
+
+# Warm up parent POM into local repo (takes ~1s)
+mvn install -N -DskipTests -q
+
+$services | ForEach-Object -Parallel {
+    Write-Host "⚡ Building and containerizing $_..." -ForegroundColor Cyan
+    mvn compile jib:build -f "$_\pom.xml" -DskipTests -q
+    Write-Host "✅ Completed $_" -ForegroundColor Green
+} -ThrottleLimit 5
+```
 
 ---
 

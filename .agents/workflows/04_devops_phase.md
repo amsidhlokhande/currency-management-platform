@@ -60,10 +60,14 @@ In this phase, **Agent 4 (DevOps Engineer)** publishes the centralized Parent PO
    ```powershell
    .\scripts\build-and-push-docker.ps1 -DockerHubUsername "<YOUR_DOCKERHUB_USERNAME>" -Version "1.0.0"
    ```
-6. **Daemonless Build & Push via Centralized Google Jib**:
-   - Build to local Docker Desktop: `mvn compile jib:dockerBuild -DskipTests`
-   - Build & Push to Docker Hub: `mvn compile jib:build -Ddocker.image.prefix="<YOUR_USER>" -Djib.to.auth.username="<YOUR_USER>" -Djib.to.auth.password="<PASS>" -DskipTests`
-   - Skip per microservice: Add `<jib.skip>true</jib.skip>` in child `pom.xml`, or pass CLI flag `'-Djib.skip=true'`.
+6. **High-Speed Jib Containerization & Docker Hub Publishing**:
+   - Environment variables required: `DOCKER_USERNAME` and `DOCKER_PASSWORD`.
+   - **Build & Push All Services Concurrently**: `mvn compile jib:build -DskipTests -T 1C`
+   - **Lifecycle Push Profile**: `mvn clean install -Pdocker-push -DskipTests -T 1C`
+   - **Local Docker Daemon Profile**: `mvn clean install -Pdocker-local -DskipTests -T 1C`
+   - **Push Existing Without Recompiling**: `mvn jib:build -DskipTests -T 1C`
+   - **Single Service**: `mvn compile jib:build -pl <service-name> -am -DskipTests`
+   - Detailed guide: See [.agents/DEVOPS_AGENT.md](file:///C:/Users/amsid/projects/java_projects/currency-management-service/.agents/DEVOPS_AGENT.md#34-centralized-google-jib-containerization--high-speed-workflows).
 
 ---
 

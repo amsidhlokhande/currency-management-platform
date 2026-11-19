@@ -63,8 +63,27 @@ When business validation fails or resources are missing, the global exception ha
 }
 ```
 
-> [!TIP]
-> **Multi-Lingual Localization**: Pass the `Accept-Language` header (`en`, `hi`, `mr`) to dynamically retrieve messages translated from the database error catalog.
+### Multi-Lingual Error Matrix (`Error_Message_Catalog`)
+Pass the `Accept-Language` HTTP header (`en`, `hi`, `mr`) to dynamically retrieve translated messages:
+
+| Error Code | HTTP Status | English (`en`) | Hindi (`hi`) | Marathi (`mr`) | Trigger Condition |
+| :--- | :---: | :--- | :--- | :--- | :--- |
+| `ERR_EXCHANGE_NOT_FOUND` | 404 | Exchange rate not found for currency pair: {0} to {1} | मुद्रा जोड़ी के लिए विनिमय दर नहीं मिली: {0} से {1} | दिलेल्या चलन जोडीसाठी विनिमय दर सापडला नाही: {0} ते {1} | Requested pair absent from DB |
+| `ERR_RATE_LIMIT_EXCEEDED`| 429 | Rate limit exceeded. Maximum allowed is {0} requests/sec | अनुरोध सीमा पार हो गई। अधिकतम अनुमत {0} अनुरोध/सेकंड है | विनंती मर्यादा ओलांडली. कमाल मर्यादा {0} विनंत्या/सेकंद आहे | Redis Token Bucket depleted |
+| `ERR_INGRESS_QUEUE_FAIL` | 503 | Failed to queue asynchronous request. Please retry shortly | अतुल्यकालिक अनुरोध कतारबद्ध करने में विफल। कृपया पुनः प्रयास करें | असिंक्रोनस विनंती रांगेत जोडण्यात अयशस्वी. कृपया पुन्हा प्रयत्न करा | Kafka buffer temporary failure |
+| `ERR_DOWNSTREAM_TIMEOUT` | 504 | Downstream currency exchange service timed out | डाउनस्ट्रीम मुद्रा विनिमय सेवा समय समाप्त | डाउनस्ट्रीम चलन विनिमय सेवेची वेळ संपली | Resilience4j circuit breaker trips |
+
+#### Example: Fetching Rate in Hindi (`hi`)
+```bash
+curl -X GET "http://localhost:8080/api/v1/currency-exchange/USD/JPY" \
+  -H "Accept-Language: hi"
+```
+
+#### Example: Fetching Rate in Marathi (`mr`)
+```bash
+curl -X GET "http://localhost:8080/api/v1/currency-exchange/USD/JPY" \
+  -H "Accept-Language: mr"
+```
 
 ---
 

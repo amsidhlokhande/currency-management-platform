@@ -7,9 +7,9 @@ import { Rate, Trend, Counter } from 'k6/metrics';
  * Works with ANY backend stack (Java Spring Boot, Python FastAPI/Flask, Node/TS, Go).
  *
  * Example:
- *   k6 run --env BASE_URL=http://localhost:8000 --env READ_PATH=/api/v1/items \
- *     --env WRITE_PATH=/api/v1/items --env WRITE_PAYLOAD='{"name":"demo"}' \
- *     --env TARGET_RPS=250 --env DURATION=2m .agents/templates/k6-load-test.js
+ *   k6 run --env BASE_URL=http://localhost:8080 --env READ_PATH=/api/v1/currency-conversion/USD/INR/10 \
+ *     --env WRITE_PATH=/api/v1/currency-conversion/orders --env WRITE_PAYLOAD='{"customerId":"CUST-1","from":"USD","to":"INR","quantity":100}' \
+ *     --env TARGET_RPS=250 --env P95_MS=80 --env P99_MS=120 .agents/templates/k6-load-test.js
  */
 
 export const http529Errors = new Rate('http_529_errors');
@@ -19,7 +19,7 @@ export const asyncQueuedRequests = new Counter('async_queued_requests');
 export const endToEndDuration = new Trend('end_to_end_duration_ms', true);
 
 const BASE_URL = __ENV.BASE_URL || 'http://localhost:8080';
-const READ_PATH = __ENV.READ_PATH || '/health/ready';
+const READ_PATH = __ENV.READ_PATH || '/actuator/health';
 const WRITE_PATH = __ENV.WRITE_PATH || '';
 const WRITE_PAYLOAD = __ENV.WRITE_PAYLOAD || '{}';
 const AUTH_TOKEN = __ENV.AUTH_TOKEN || '';

@@ -1,58 +1,38 @@
-# 📋 Phase 3 Execution Workflow: Documentation & Knowledge Engineering
+# 📋 Phase 3 Execution Workflow: Visual Movie-Style Docs & Search Portal
 
-## 1. Overview & Objective
-In this phase, **Agent 3 (Documentation Specialist)** generates comprehensive, publication-grade documentation for each microservice using the gold standard template defined in `templates/README_TEMPLATE.md` (derived from `banking-factory/services/customer-service/README.md` and `docs/SERVICE_GUIDE.md`), incorporating centralized BOM governance, Event-Driven Architecture specs, and Agent 5's performance load test matrices.
+## 1. Objective
+**Agent 3 (Visual Documentation Architect)** turns the implemented codebase into an unforgettable, **step-by-step, searchable, animated visual experience**—so anyone can understand the entire service in minutes like watching a 2-hour movie rather than reading code line-by-line for months.
 
 ---
 
 ## 2. Step-by-Step Documentation Sequence
 
-### Step 3.1: Service README & Guide Creation
-For each microservice (`currency-exchange-service`, `currency-conversion-service`, `api-gateway`):
-1. Create root `{service-name}/README.md` with executive summary, badges, parent POM reference, and link to `docs/SERVICE_GUIDE.md`.
-2. Create `{service-name}/docs/SERVICE_GUIDE.md` containing all 13 mandatory sections.
+### Step 3.1: Inspect Real Codebase Artifacts (Zero Guessing)
+Scan and extract verified facts from the actual workspace:
+1. Services, entrypoints, ports, config files, and `.env.example`.
+2. Controllers / Routers / Consumers, exact URI paths, HTTP methods, request/response DTOs/schemas, validation rules.
+3. Services, Repositories, Entities/Models, Migrations/DDL, Cache keys, and Broker topics.
+4. Error codes, localized messages, scripts, Dockerfiles, and K8s manifests.
 
----
+### Step 3.2: Build the Interactive Animated Visual Portal (`docs/ARCHITECTURE_PORTAL.html`)
+Using [`.agents/templates/INTERACTIVE_SERVICE_PORTAL_TEMPLATE.html`](../templates/INTERACTIVE_SERVICE_PORTAL_TEMPLATE.html), populate a self-contained `docs/ARCHITECTURE_PORTAL.html` containing:
+1. **Sticky Top Global Search Bar (`Ctrl+K` / `/`)**:
+   - Indexes every section, capability, service role, business flow, API, event stream, data ledger, error code, and SLA target.
+   - Selecting a result jumps directly to the section and flashes a highlight ring.
+2. **Animated Block / System Topology Diagram (SVG)**:
+   - Continuous glowing data packets moving along protocol paths (`HTTP`, `Cache`, `DB`, `Broker`).
+   - Traffic flow filter (`All`, `Read Path`, `Write + Outbox`, `Async Event`) + stakeholder-ready node inspector explaining **what role each component plays, its business responsibilities, connections, and SLA value** (never exposing internal class names or file paths).
+3. **Animated Sequence Diagram ("Movie Player")**:
+   - Play / Pause / Prev / Next / Speed (`0.5x`–`2.5x`, default slow glide) + Continuous Loop + Scenario switcher + Click-on-logo inline payload inspection.
+   - Unbroken 2D request-response motion (forward = Request/Event, halt = Processing at leg, backward = Response, vertical = lifeline descent) + synchronized **Live Step Narrator** explaining the business action, capability stage, and clean payload.
+4. **Animated Data Flow Diagram (DFD)**:
+   - Live animated particle pipeline showing payload transformation stage-by-stage from raw request to persisted state, emitted event, and JSON envelope response.
+5. **Step-by-Step Interactive Reference**:
+   - Copyable `curl` & PowerShell snippets, DB schema cards, error matrix, env vars, run commands, and performance SLA metrics.
 
-### Step 3.2: Architecture Diagram Generation
-1. Write syntactically valid Mermaid diagrams:
-   - High-Level Design (HLD) architecture graph.
-   - Low-Level Design (LLD) sequence diagram showing request flow, Netty non-blocking ingress, and outbox write.
-   - Event-Driven Architecture (EDA) diagram showing Kafka topic routing, CDC/Outbox streaming, and DLQ.
-   - Database Entity-Relationship Diagram (ERD) including `outbox_events`.
-2. Ensure Mermaid syntax quotes all complex strings to prevent parse failures.
+### Step 3.3: Generate Markdown Guides (`README.md` & `docs/SERVICE_GUIDE.md`)
+1. Populate `README.md` (with prominent link to `docs/ARCHITECTURE_PORTAL.html` and `docs/SERVICE_GUIDE.md`) using [`.agents/templates/README_TEMPLATE.md`](../templates/README_TEMPLATE.md).
+2. Populate `docs/SERVICE_GUIDE.md` (and `docs/API_CATALOG.md` for multi-service repos) with Mermaid HLD/LLD/ERD diagrams (quoting complex node labels), copyable payloads, error matrices, and env var tables.
 
----
-
-### Step 3.3: Centralized POM & Event-Driven Documentation
-1. Document the centralized Maven parent POM inheritance:
-   - `corporate-microservice-parent` coordination.
-   - Zero-version policy for child microservices.
-   - Procedure for updating OSS vulnerabilities centrally via Artifactory.
-2. Document Kafka Event Topics & Outbox Schemas:
-   - Topic names, partition keys, event payloads, and retention policies.
-   - DLQ recovery protocol and error handling logic.
-
----
-
-### Step 3.4: REST API, Gateway & Multi-Lingual Catalog
-1. Interactive cURL examples for synchronous endpoints and asynchronous `202 Accepted` endpoints.
-2. Document dynamic Gateway rate limiting properties (`replenishRate`, `burstCapacity`) and Spring Cloud Config refresh instructions.
-3. Multi-language error matrix table covering English (`en`), Hindi (`hi`), and Marathi (`mr`).
-
----
-
-### Step 3.5: Performance Benchmark & Hop-by-Hop Matrix Integration
-Embed **Agent 5's** audited load test reports directly into Section 10 of `SERVICE_GUIDE.md`:
-1. High-Throughput Load Test Summary (1000+ RPS sustained, P99 < 120ms, zero drops).
-2. Hop-by-Hop Latency Breakdown Table (identifying duration at each component span).
-3. HTTP Status Code Distribution Matrix (200 OK, 202 Accepted, 0 drops, 0 HTTP 529 errors).
-
----
-
-### Step 3.6: Phase 3 Quality Gate
-- [ ] No placeholder text (e.g., `TODO`, `TBD`).
-- [ ] All Mermaid diagrams validated and rendering properly.
-- [ ] Central POM inheritance and Event-Driven schemas clearly documented.
-- [ ] Hop-by-Hop latency matrix and HTTP status tables included and fully populated.
-- [ ] Document adheres 100% to the gold standard set by `banking-factory`.
+### Step 3.4: Interactive Gate 3
+Present **Gate 3** summary and ask if the user wants to add any extra animated scenario or proceed to DevOps.

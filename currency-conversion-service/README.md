@@ -1,16 +1,16 @@
-# 💱 Currency Conversion Microservice
+# 💱 Currency Conversion Service — High-Speed Quote & Order Ledger Engine
 
-Welcome to the **Currency Conversion Service**, the high-throughput computation and Transactional Outbox order orchestrator in the Currency Management Ecosystem.
-
-👉 **Definitive Service Manual**: **[docs/SERVICE_GUIDE.md](docs/SERVICE_GUIDE.md)**
+> 🎬 **Executive Visual Presentation**: **[Open Interactive Architecture Portal](../docs/ARCHITECTURE_PORTAL.html)** | 📖 **Full Service Guide**: **[docs/SERVICE_GUIDE.md](docs/SERVICE_GUIDE.md)**
 
 ---
 
-## ⚡ Quick Highlights
-* **Port**: `:8100`
-* **Base Context Path**: `/api/v1/currency-conversion`
-* **Central BOM**: Inherits `corporate-microservice-parent` with zero dependency versions declared.
-* **Transactional Outbox Pattern**: Persists domain orders and `outbox_events` within a single local ACID transaction.
-* **CQRS In-Memory Cache**: Listens to Kafka rate streams, eliminating blocking HTTP calls to exchange service.
-* **Resilience4j Suite**: Automatic circuit breaking, retries, and fallback mechanisms.
-* **Idempotent Kafka Consumer**: Redis `setIfAbsent` deduplication and Dead Letter Queue (`.DLQ`).
+## 🌟 Executive Role & Business Impact
+
+The **Currency Conversion Service (`:8100`)** executes instant sub-millisecond currency quotes, persists customer conversion orders with zero dual-write loss, and isolates faults gracefully under heavy enterprise load.
+
+| Responsibility | What It Delivers | Business & SLA Value |
+| :--- | :--- | :--- |
+| **Sub-Millisecond Instant Quotes** | Calculates customer conversions from locally synchronized rates | Eliminates slow synchronous cross-service waits during peak traffic |
+| **Zero-Loss Atomic Order Ledger** | Persists customer orders and outbound audit events in one atomic transaction | Guarantees zero lost notifications or inconsistent financial records |
+| **Exactly-Once Surge Fulfillment** | Processes queued surge orders asynchronously with 24-hour duplicate protection | Protects customers from duplicate execution while smoothing peak bursts |
+| **Resilient Fault Isolation** | Applies circuit breakers, retries, and safe fallbacks automatically | Prevents upstream slowdowns from cascading into platform outages |

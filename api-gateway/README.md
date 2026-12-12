@@ -1,15 +1,17 @@
-# 🛡️ Reactive API Gateway Microservice (1000+ RPS)
+# 🛡️ API Gateway Service — Single Front Door & Traffic Shield
 
-Welcome to the **API Gateway Service**, the non-blocking edge reverse proxy and traffic shaper in the Currency Management Ecosystem.
-
-👉 **Definitive Service Manual**: **[docs/SERVICE_GUIDE.md](docs/SERVICE_GUIDE.md)**
+> 🎬 **Executive Visual Presentation**: **[Open Interactive Architecture Portal](../docs/ARCHITECTURE_PORTAL.html)** | 📖 **Full Service Guide**: **[docs/SERVICE_GUIDE.md](docs/SERVICE_GUIDE.md)**
 
 ---
 
-## ⚡ Quick Highlights
-* **Port**: `:8080`
-* **Throughput**: **1000+ RPS Sustained**
-* **Engine**: Spring WebFlux & Netty Event Loops (`accept-backlog=1024`, `max-connections=2000`)
-* **Dynamic Rate Limiting**: Redis Token Bucket (`replenishRate: 1200`, `burstCapacity: 2000`) customizable via Spring Cloud Config.
-* **Async Ingress Queuing**: Diverts surges to Kafka ingress queue, returning `202 Accepted` to eliminate HTTP 529 site overloaded errors.
-* **Security & Observability**: JWT Bearer verification, W3C TraceContext (`traceparent`), and JSON logging.
+## 🌟 Executive Role & Business Impact
+
+The **API Gateway (`:8080`)** is the protective front door for the entire Currency Management Platform. It shields core financial services from traffic spikes, enforces fair-usage policies, and guarantees **zero dropped customer orders** even during sudden market surges.
+
+| Responsibility | What It Delivers | Business & SLA Value |
+| :--- | :--- | :--- |
+| **Unified Entry & Routing** | Routes customer and partner requests seamlessly to healthy backend services | Hides internal complexity and enables zero-downtime service scaling |
+| **Fair-Usage Traffic Shield** | Enforces dynamic rate limits (`1,200 req/s` steady, `2,000` burst capacity) | Protects platform stability against abusive spikes or sudden load bursts |
+| **Zero-Drop Surge Queueing** | Buffers peak order spikes into an async queue and issues `202 Accepted` receipts | Eliminates HTTP 529 "Site Overloaded" failures during peak traffic |
+| **End-to-End Audit Traceability** | Attaches `X-Correlation-Id` and W3C trace context to every inbound transaction | Instant customer-to-database traceability for support and compliance |
+| **Centralized Policy Tuning** | Adjusts rate-limit thresholds dynamically via the Config Control Plane | Instant operational control without rebuilding or redeploying |

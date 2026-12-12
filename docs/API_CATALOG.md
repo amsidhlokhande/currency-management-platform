@@ -1,13 +1,20 @@
-# 📘 Currency Platform - Complete API Catalog & Request / Response Reference
+# 📘 Currency Platform — Executive Business API & Event Catalog
 
-> **Base Gateway URL**: `http://localhost:8080`  
-> **Direct Service Ports (Internal / Debug)**:
-> - **API Gateway**: `8080`
-> - **Currency Exchange Service**: `8000`
-> - **Currency Conversion Service**: `8100`
-> - **Eureka Discovery Server**: `8761`
-> - **Spring Cloud Config Server**: `8888`
-> - **Kubernetes Dashboard**: `https://localhost:8443`
+> 🎬 **Interactive Visual Presentation**: View live animated request-response flows and search capabilities in **[ARCHITECTURE_PORTAL.html](ARCHITECTURE_PORTAL.html)**.
+>
+> **Single Customer Entry Point**: `http://localhost:8080` (Protected by Edge Rate Shield & Surge Queuing)
+
+## 🌟 Business Capabilities at a Glance
+
+| Capability | Role in Business | Entry Endpoint | Customer / System Guarantee |
+| :--- | :--- | :--- | :--- |
+| **Official Rate Lookup** | Delivers authoritative currency pair rates | `GET /api/v1/currency-exchange/{from}/{to}` | Consistent ISO 4217 rates with localized error care (`en`, `hi`, `mr`) |
+| **Treasury Rate Publishing** | Updates official rates & syncs downstream caches | `POST /api/v1/currency-exchange/rates` | Instant real-time broadcast across all conversion services |
+| **Instant Conversion Quote** | Computes exact customer conversion amounts | `GET /api/v1/currency-conversion/{from}/{to}/{quantity}` | Sub-millisecond calculation with built-in circuit-breaker protection |
+| **Zero-Loss Order Placement** | Records customer orders & audit events atomically | `POST /api/v1/currency-conversion/orders` | Guaranteed persistence + `202 Accepted` burst absorption |
+| **Order Status Tracking** | Confirms fulfillment state via tracking ID | `GET /api/v1/currency-conversion/orders/status/{orderId}` | End-to-end audit traceability via `correlationId` |
+
+> **Internal Service Ports (Cluster / Operations Diagnostics)**: API Gateway `:8080` • Exchange Service `:8000` • Conversion Service `:8100` • Discovery Registry `:8761` • Config Control Plane `:8888` • Kubernetes Dashboard `https://localhost:8443`
 
 ---
 

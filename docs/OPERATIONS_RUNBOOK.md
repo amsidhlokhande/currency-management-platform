@@ -1,6 +1,17 @@
-# 🚀 Complete Deployment & Operations Runbook
+# 🚀 Enterprise Deployment & Operations Runbook
 
-> This guide provides step-by-step instructions to run, build, deploy, verify, and monitor the entire **Currency Management Platform** across **Local Processes**, **Docker Containers**, and **Kubernetes**.
+> 🎬 **Executive Architecture View**: Open **[ARCHITECTURE_PORTAL.html](ARCHITECTURE_PORTAL.html)** for the interactive visual walkthrough and global search.
+>
+> This runbook provides turnkey instructions to launch, deploy, verify, and monitor the **Currency Management Platform** across **Local Workstations**, **Docker Desktop**, and **Kubernetes**—enabling one-command operational readiness.
+
+## 🌟 Operational Readiness Highlights
+
+| Operational Pillar | Capability | Leadership & Governance Value |
+| :--- | :--- | :--- |
+| **One-Command Rollout** | Automated PowerShell scripts for local startup, Docker builds, and Kubernetes deployment | Cuts environment setup from hours to minutes with repeatable consistency |
+| **Zero-Downtime Health Probes** | Automated readiness & liveness monitoring across all 5 services | Prevents routing customer traffic to unhealthy instances |
+| **Single-Pane Cluster Visibility** | Pre-configured Kubernetes Dashboard with automated admin access setup | Real-time executive and SRE visibility into pods, scaling, and health |
+| **Fast Parallel Containerization** | Multi-threaded container builds with layer caching | Accelerates CI/CD delivery and emergency CVE patching across services |
 
 ---
 

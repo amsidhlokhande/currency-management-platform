@@ -1,81 +1,67 @@
-# 📖 Currency Conversion Service Guide
+# 📖 Currency Conversion Service Guide — High-Speed Quote & Order Engine
+
+> 🎬 **Interactive Visual Presentation**: **[Open Interactive Architecture Portal](../../docs/ARCHITECTURE_PORTAL.html)**
 
 <div align="center">
 
-# 💱 currency-conversion-service
-### High-Throughput Event-Driven Computation & Outbox Orchestrator
+# 💱 Currency Conversion Service (`:8100`)
+### Sub-Millisecond Quotes, Zero-Loss Atomic Order Ledger & Fault Isolation
 
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.5-brightgreen.svg)
-![Java](https://img.shields.io/badge/Java-21%20LTS-orange.svg)
-![Apache Kafka](https://img.shields.io/badge/Kafka-3.7-black.svg)
-![Redis](https://img.shields.io/badge/Redis-7.x-red.svg)
-![Resilience4j](https://img.shields.io/badge/Resilience4j-Circuit%20Breaker-blue.svg)
-![Build](https://img.shields.io/badge/Tests-100%25%20Passing-success.svg)
+![Role](https://img.shields.io/badge/Role-Conversion%20%26%20Order%20Engine-teal.svg)
+![Integrity](https://img.shields.io/badge/Integrity-Atomic%20Outbox%20Ledger-blue.svg)
+![Resilience](https://img.shields.io/badge/Resilience-Circuit%20Breaker%20%2B%20DLQ-purple.svg)
 
 </div>
 
 ---
 
-## 1. Core Features & Architecture Highlights
-* **Transactional Outbox Pattern**: Solves dual-write anomalies by saving `ConversionOrder` and `OutboxEvent` in the same local ACID transaction.
-* **CQRS Local Rate Caching**: Listens to Kafka topic `currency.rates.stream`, executing conversions in `< 1ms` without blocking REST calls.
-* **Idempotent Kafka Consumer**: Redis `setIfAbsent` atomic check with 24-hour TTL, preventing duplicate deliveries.
-* **Dead Letter Queue (DLQ)**: Automatic exponential retries (1s, 2s, 4s) before diverting failed messages to `currency.conversion.orders.DLQ`.
-* **Resilience4j Circuit Breaking**: Trips from `CLOSED` to `OPEN` if downstream failure rate exceeds 50%, returning a safe degraded fallback.
+## 1. Executive Role & Business Capabilities
+
+| Capability | What It Does | Business Impact |
+| :--- | :--- | :--- |
+| **Sub-Millisecond Rate Cache (CQRS)** | Listens continuously to `currency.rates.stream` and maintains synchronized local rates | Delivers instant quotes without blocking on cross-service HTTP calls |
+| **Zero-Loss Atomic Outbox Ledger** | Records customer conversion orders and outbound audit events in one atomic transaction | Eliminates dual-write anomalies and guarantees zero lost order notifications |
+| **Exactly-Once Surge Fulfillment** | Processes queued orders asynchronously with 24-hour Redis deduplication locks | Protects customers from duplicate order processing under retries |
+| **Dead Letter Recovery (DLQ)** | Retries transient issues automatically and isolates poison messages safely | Keeps healthy customer traffic flowing without head-of-line blocking |
+| **Resilient Fault Isolation** | Engages circuit breaking (`50%` failure threshold, `10s` recovery) and safe fallback values | Prevents localized slowdowns from causing platform-wide outages |
 
 ---
 
-## 2. Event-Driven Sequence Diagram
+## 2. End-to-End Conversion & Outbox Flow
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Client as 📱 Client / Gateway (1000+ RPS)
-    participant Controller as 🎮 ConversionController
-    participant Service as ⚙️ ConversionService
-    participant Cache as 🧠 CQRS Rate Cache
-    participant DB as 🗄️ MySQL & Outbox
-    participant Kafka as 📨 Apache Kafka
+    actor Customer as Customer / API Gateway
+    participant OrderAPI as Conversion API
+    participant Engine as Quote & Order Engine
+    participant Cache as Synchronized Rate Cache
+    participant Ledger as Financial Order & Outbox Ledger
+    participant Bus as Enterprise Event Bus
 
-    Client->>Controller: POST /api/v1/currency-conversion/orders
-    Controller->>Service: createConversionOrder(request)
-    Service->>Cache: getExchangeRate(USD, INR)
-    Cache-->>Service: 84.5000 (< 1ms)
-    Service->>Service: Calculate Total (Rate × Qty)
-    Service->>DB: Atomic Tx: Insert ConversionOrder + Insert OutboxEvent
-    DB-->>Service: ACID Tx Committed
-    Service-->>Controller: CurrencyConversionResponseDto
-    Controller-->>Client: 201 Created Response
-    DB->>Kafka: Asynchronous Outbox Poller / CDC Streams to Kafka
+    Customer->>OrderAPI: Submit Conversion Order
+    OrderAPI->>Engine: Validate & Process Order
+    Engine->>Cache: Read Synchronized Rate (< 1ms)
+    Cache-->>Engine: Official Multiple (e.g., 84.5000)
+    Engine->>Ledger: Atomic Write: Save Order + Outbox Event
+    Ledger-->>Engine: Atomic Commit Confirmed
+    Engine-->>OrderAPI: Confirmed Order Summary
+    OrderAPI-->>Customer: 201 Created Confirmation
+    Ledger->>Bus: Reliable Outbox Relay (Every 2s)
 ```
 
 ---
 
-## 3. Centralized Parent POM Inheritance
-```xml
-<parent>
-    <groupId>com.amsidh.platform</groupId>
-    <artifactId>corporate-microservice-parent</artifactId>
-    <version>2026.1.0</version>
-    <relativePath>../pom.xml</relativePath>
-</parent>
-```
-Zero `<version>` tags declared in child `pom.xml`.
+## 3. Business API Reference
 
----
-
-## 4. REST API Reference
-
-### 1. Synchronous Rate Calculation
+### 3.1 Instant Conversion Quote
 `GET /api/v1/currency-conversion/{from}/{to}/{quantity}`
 
-#### cURL Snippet
 ```bash
 curl -X GET "http://localhost:8080/api/v1/currency-conversion/USD/INR/100.00" \
   -H "X-Correlation-Id: test-trace-123"
 ```
 
-#### HTTP 200 OK Response
 ```json
 {
   "timestamp": "2026-11-17T08:15:30.125Z",
@@ -95,10 +81,9 @@ curl -X GET "http://localhost:8080/api/v1/currency-conversion/USD/INR/100.00" \
 }
 ```
 
-### 2. High-Throughput Mutating Conversion Order
+### 3.2 Guaranteed Conversion Order
 `POST /api/v1/currency-conversion/orders`
 
-#### Request Payload
 ```json
 {
   "customerId": "CUST-9876",
@@ -108,7 +93,6 @@ curl -X GET "http://localhost:8080/api/v1/currency-conversion/USD/INR/100.00" \
 }
 ```
 
-#### HTTP 201 Created Response
 ```json
 {
   "timestamp": "2026-11-17T08:15:30.125Z",
@@ -130,21 +114,11 @@ curl -X GET "http://localhost:8080/api/v1/currency-conversion/USD/INR/100.00" \
 
 ---
 
-## 5. Performance Benchmarks & Hop-by-Hop Latency (Agent 5 Certified)
+## 4. Target SLA & Reliability Commitments
 
-### 1. Sustained Throughput Summary
-* **Throughput**: **1,050 RPS Sustained**
-* **P99 Latency**: **78.6 ms** (SLA < 120 ms)
-* **HTTP 529 Overloaded Errors**: **0 (Zero)**
-* **Dropped Connections**: **0 (Zero)**
-
-### 2. Hop-by-Hop Latency Breakdown
-| Hop # | Component Span | Operation | P50 (ms) | P95 (ms) | P99 (ms) | Status |
-| :---: | :--- | :--- | :---: | :---: | :---: | :---: |
-| **Hop 1** | Client ➔ Gateway | Ingress Handshake | 2.1 | 4.8 | 8.2 | ✅ Fast |
-| **Hop 2** | Gateway Internal | JWT & Redis Rate Limiter | 1.8 | 3.5 | 6.1 | ✅ Fast |
-| **Hop 3** | Gateway ➔ Conversion | Netty Reactive Routing | 3.2 | 7.9 | 14.5 | ✅ Non-blocking |
-| **Hop 4** | Conversion Svc Logic | CQRS Rate Cache & Math | 0.8 | 1.9 | 3.2 | ✅ In-Memory (< 1ms) |
-| **Hop 5** | Conversion Svc ➔ DB | MySQL Order + Outbox ACID | 4.2 | 18.5 | 38.0 | ✅ Tuned Pool (50) |
-| **Hop 6** | Egress Transmission | Response Flush | 0.3 | 0.6 | 1.2 | ✅ Fast |
-| **Total** | **Full Round-Trip** | **End-to-End Latency** | **12.4 ms** | **42.1 ms** | **78.6 ms** | 🏆 **PASSED SLA** |
+| SLA Dimension | Target SLA | Architectural Safeguard |
+| :--- | :--- | :--- |
+| **Sustained Throughput** | `1,000+ RPS` | Local in-memory rate cache + async order queue |
+| **End-to-End P99 Latency** | `< 120 ms` | Zero blocking cross-service calls during calculation |
+| **Order Data Consistency** | `100% Atomic` | Transactional Outbox + 24h Redis idempotency guard |
+| **HTTP 529 / Dropped Orders** | `0 (Zero)` | Gateway async surge buffering + Resilience4j isolation |

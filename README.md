@@ -16,34 +16,36 @@
 
 ---
 
-## 📌 Executive Summary
+## 📌 Executive Summary & Business Impact
 
-The **Currency Management Platform** is a production-grade, highly available financial microservices ecosystem engineered to handle **1,000+ Requests Per Second (RPS)** with a **P99 latency under 80ms** and **zero dropped requests**. 
+The **Currency Management Platform** is an enterprise-grade, highly available financial services ecosystem architected to sustain **1,000+ Requests Per Second (RPS)** with sub-120ms target P99 latency, zero dropped orders during peak surges, and native multi-language customer support.
 
-It embodies modern distributed system paradigms:
-* **Centralized Parent POM & BOM Governance**: Standardized dependency management across multi-module microservices.
-* **Non-Blocking Reactive Edge Gateway**: High-throughput Spring Cloud Gateway running on Netty with Redis Token Bucket rate limiting.
-* **Event-Driven Architecture (EDA)**: Fully asynchronous event streaming using Apache Kafka in KRaft mode.
-* **Transactional Outbox & CQRS**: Guaranteeing eventual consistency and sub-millisecond conversions without distributed transactions.
-* **Single-Pane Kubernetes Monitoring**: Built-in Kubernetes Dashboard with administrative access.
+| Strategic Pillar | What It Delivers | Executive & Business Value |
+| :--- | :--- | :--- |
+| **Smart Edge & Surge Protection** | Single front door enforcing fair rate limits and non-blocking `202 Accepted` order queuing | Zero dropped customer orders or HTTP 529 outages during peak market spikes |
+| **Sub-Millisecond Currency Quotes** | Real-time rate synchronization into local memory across conversion instances | Instantaneous customer quotes without waiting on synchronous cross-service hops |
+| **Zero-Loss Financial Ledger** | Atomic order + audit event persistence with 24-hour duplicate protection | Bank-grade data integrity and zero dual-write inconsistencies |
+| **Multi-Language Customer Care** | Database-managed error wording in English (`en`), Hindi (`hi`), and Marathi (`mr`) | Clear, localized customer guidance updatable without code deployments |
+| **Centralized Governance & Cloud Ops** | Unified parent dependency BOM, one-click Kubernetes rollout, and single-pane cluster dashboard | Rapid CVE patching across services and zero-friction operations |
 
 ---
 
 ## 🗺️ Master Documentation Map
 
-To eliminate navigation confusion, the table below maps every operational and architectural question to its exact guide:
+> 🎬 **Executive Visual Presentation & Live Global Search**: Open **[docs/ARCHITECTURE_PORTAL.html](docs/ARCHITECTURE_PORTAL.html)** in any browser for **top-bar global search (`Ctrl+K`)**, **stakeholder component role cards**, and **animated 2D request-response flow walkthroughs**!
 
 | I Want To... | Target Document | Summary |
 | :--- | :--- | :--- |
-| **Inspect all REST APIs & JSON Payloads** | **[docs/API_CATALOG.md](docs/API_CATALOG.md)** | Full endpoints, cURL requests, PowerShell commands, JSON schemas, headers, and error codes. |
-| **Run the system locally, via Docker, or in K8s** | **[docs/OPERATIONS_RUNBOOK.md](docs/OPERATIONS_RUNBOOK.md)** | Step-by-step startup runbook, one-click scripts, and troubleshooting FAQs. |
-| **Open the Kubernetes Dashboard** | **[docs/OPERATIONS_RUNBOOK.md#5](docs/OPERATIONS_RUNBOOK.md#5-kubernetes-dashboard-setup--single-pane-monitoring)** | Access instructions, token generation script, and login steps for `https://localhost:8443`. |
-| **Build & Push Docker Images with Google Jib** | **[docs/OPERATIONS_RUNBOOK.md#6](docs/OPERATIONS_RUNBOOK.md#6-container-image-creation--docker-hub-publishing)** | Multi-threaded compile + push commands, local daemon builds, and PowerShell job scripts. |
-| **Review Gateway Architecture & Redis Rate Limiter** | **[api-gateway/docs/SERVICE_GUIDE.md](api-gateway/docs/SERVICE_GUIDE.md)** | Netty connection pooling, Redis Token Bucket configuration, and async queuing. |
-| **Review Exchange Service & Kafka Producer** | **[currency-exchange-service/docs/SERVICE_GUIDE.md](currency-exchange-service/docs/SERVICE_GUIDE.md)** | Financial precision arithmetic, database entities, and Kafka event broadcasting. |
-| **Review Conversion Service & Outbox Pattern** | **[currency-conversion-service/docs/SERVICE_GUIDE.md](currency-conversion-service/docs/SERVICE_GUIDE.md)** | CQRS local rate cache, Transactional Outbox, and Resilience4j circuit breakers. |
-| **Run 1,000+ RPS Load & Stress Tests** | **[.agents/guides/LOAD_TESTING_GUIDE.md](.agents/guides/LOAD_TESTING_GUIDE.md)** | Grafana k6 performance testing scripts, SLA validations, and hop-by-hop latency metrics. |
-| **Explore Multi-Agent Engineering Framework** | **[.agents/README.md](.agents/README.md)** | Complete playbook covering Architect, Developer, Documenter, DevOps, and Performance agents. |
+| **Present Architecture & Animated Flows to Leadership** | **[docs/ARCHITECTURE_PORTAL.html](docs/ARCHITECTURE_PORTAL.html)** | Boardroom-ready visual portal with top search (`Ctrl+K`), component roles, and animated flow movie player. |
+| **Explore Business APIs & Customer Payloads** | **[docs/API_CATALOG.md](docs/API_CATALOG.md)** | Business endpoints, copyable cURL/PowerShell tests, localized error catalog, and event contracts. |
+| **Deploy or Operate Locally, in Docker, or Kubernetes** | **[docs/OPERATIONS_RUNBOOK.md](docs/OPERATIONS_RUNBOOK.md)** | One-click launch scripts, Kubernetes cluster dashboard setup, and operational playbooks. |
+| **Open the Kubernetes Cluster Dashboard** | **[docs/OPERATIONS_RUNBOOK.md#5](docs/OPERATIONS_RUNBOOK.md#5-kubernetes-dashboard-setup--single-pane-monitoring)** | Access instructions, admin token setup, and login steps for `https://localhost:8443`. |
+| **Build & Publish Container Images** | **[docs/OPERATIONS_RUNBOOK.md#6](docs/OPERATIONS_RUNBOOK.md#6-container-image-creation--docker-hub-publishing)** | Automated container image build and registry publishing workflows. |
+| **Review Edge Gateway & Surge Protection** | **[api-gateway/docs/SERVICE_GUIDE.md](api-gateway/docs/SERVICE_GUIDE.md)** | Traffic shaping, rate-limit tuning, and zero-drop surge queuing. |
+| **Review Official Rate Authority & Localization** | **[currency-exchange-service/docs/SERVICE_GUIDE.md](currency-exchange-service/docs/SERVICE_GUIDE.md)** | Rate governance, real-time rate broadcasts, and multi-language error care. |
+| **Review Conversion Engine & Audit Ledger** | **[currency-conversion-service/docs/SERVICE_GUIDE.md](currency-conversion-service/docs/SERVICE_GUIDE.md)** | Instant cached quotes, atomic order/outbox guarantees, and circuit-breaker isolation. |
+| **Run Automated SLA Load Verification** | **[.agents/guides/LOAD_TESTING_GUIDE.md](.agents/guides/LOAD_TESTING_GUIDE.md)** | Grafana k6 performance verification guide and hop-by-hop SLA breakdown. |
+| **Explore Reusable Multi-Agent Framework** | **[.agents/README.md](.agents/README.md)** | Universal interactive 5-agent engineering & visual documentation framework for any stack. |
 
 ---
 

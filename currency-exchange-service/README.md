@@ -1,15 +1,16 @@
-# 💱 Currency Exchange Authority Microservice
+# 💱 Currency Exchange Service — Official Rate Authority & Localization Engine
 
-Welcome to the **Currency Exchange Service**, the authoritative exchange rate provider in the Currency Management Ecosystem.
-
-👉 **Definitive Service Manual**: **[docs/SERVICE_GUIDE.md](docs/SERVICE_GUIDE.md)**
+> 🎬 **Executive Visual Presentation**: **[Open Interactive Architecture Portal](../docs/ARCHITECTURE_PORTAL.html)** | 📖 **Full Service Guide**: **[docs/SERVICE_GUIDE.md](docs/SERVICE_GUIDE.md)**
 
 ---
 
-## ⚡ Quick Highlights
-* **Port**: `:8000` (Load-balanced)
-* **Base Context Path**: `/api/v1/currency-exchange`
-* **Central BOM**: Inherits `corporate-microservice-parent` with zero versions declared.
-* **Event Streaming**: Emits `RateUpdatedEvent` to Kafka topic `currency.rates.stream`.
-* **Multi-Lingual Engine**: Dynamic localized errors for English (`en`), Hindi (`hi`), Marathi (`mr`).
-* **Database**: MySQL 8+ in prod/dev, in-memory H2 in test suite.
+## 🌟 Executive Role & Business Impact
+
+The **Currency Exchange Service (`:8000`)** is the authoritative system of record for official currency exchange rates and the platform's multi-language customer care engine.
+
+| Responsibility | What It Delivers | Business & SLA Value |
+| :--- | :--- | :--- |
+| **Authoritative Rate Master** | Serves and governs official ISO 4217 currency pair rates with decimal financial precision | Ensures every channel quotes consistent, auditable exchange multiples |
+| **Real-Time Global Rate Sync** | Broadcasts rate updates immediately to downstream streaming subscribers | Keeps conversion quotes accurate within milliseconds without tight coupling |
+| **Multi-Language Customer Care** | Resolves database-managed guidance in English (`en`), Hindi (`hi`), and Marathi (`mr`) | Delivers polite, localized customer messages updatable without code changes |
+| **Centralized Governance** | Inherits enterprise BOM dependency & security policies with zero manual drift | Enables rapid platform-wide security patching from one central release |

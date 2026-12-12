@@ -1,44 +1,49 @@
-# 📖 Spring Cloud Gateway Service Guide
+# 📖 API Gateway Service Guide — Executive & Capability Overview
+
+> 🎬 **Interactive Visual Presentation**: **[Open Interactive Architecture Portal](../../docs/ARCHITECTURE_PORTAL.html)**
 
 <div align="center">
 
-# 🛡️ api-gateway
-### High-Throughput (1000+ RPS) Reactive Edge Gateway & Queuing Engine
+# 🛡️ API Gateway (`:8080`)
+### Single Front Door, Traffic Shield & Zero-Drop Surge Buffer
 
-![Spring Cloud Gateway](https://img.shields.io/badge/Spring%20Cloud-Gateway%20Reactive-blue.svg)
-![Netty](https://img.shields.io/badge/Netty-Non--blocking%20EventLoops-green.svg)
-![Redis](https://img.shields.io/badge/Redis-Token%20Bucket%20Rate%20Limiter-red.svg)
-![Apache Kafka](https://img.shields.io/badge/Kafka-Ingress%20Buffer-black.svg)
-![Build](https://img.shields.io/badge/Tests-100%25%20Passing-success.svg)
+![Role](https://img.shields.io/badge/Role-Edge%20Traffic%20Shield-blue.svg)
+![Throughput](https://img.shields.io/badge/Target%20Capacity-1%2C000%2B%20RPS-success.svg)
+![Resilience](https://img.shields.io/badge/Surge%20Protection-202%20Async%20Queue-purple.svg)
 
 </div>
 
 ---
 
-## 1. High-Throughput (1000+ RPS) Non-Blocking Architecture
-* **Netty Reactive Engine**: Built on non-blocking event loops, bypassing traditional thread-per-request bottlenecks (`server.netty.accept-backlog=1024`, `max-connections=2000`).
-* **Dynamic Redis Rate Limiting**: Token Bucket parameters (`replenishRate: 1200`, `burstCapacity: 2000`) externalized in Spring Cloud Config for real-time traffic shaping without redeploying.
-* **Asynchronous Ingress Queuing**: When request volume spikes, `AsyncIngressQueueFilter` diverts requests to Kafka topic `currency.conversion.ingress.queue` and immediately returns **`HTTP 202 Accepted`** with `X-Tracking-Id`, completely eliminating HTTP 529 site overloaded errors.
+## 1. Executive Role & Business Capabilities
+
+| Capability | What It Does | Business Impact |
+| :--- | :--- | :--- |
+| **Non-Blocking Edge Routing** | Handles up to `2,000` concurrent connections with `1,024` socket backlog without blocking threads | Sustains high concurrency with minimal compute footprint |
+| **Dynamic Traffic Shaping** | Enforces fair-usage rate limits (`1,200 req/s` steady, `2,000` burst) backed by Redis | Protects downstream databases and services from traffic spikes |
+| **Zero-Drop Order Buffering** | Diverts peak order surges into Kafka (`currency.conversion.ingress.queue`) and returns `HTTP 202 Accepted` with `X-Tracking-Id` | Eliminates HTTP 529 "Site Overloaded" errors during peak market demand |
+| **End-to-End Traceability** | Injects `X-Correlation-Id` and W3C trace context on every inbound request | Full audit trail from customer click to database ledger |
 
 ---
 
-## 2. Ingress Architecture Flow
+## 2. Request & Surge Protection Flow
 
 ```mermaid
 flowchart LR
-    Clients["Clients (1000+ RPS)"] --> NettyBoss["Netty Boss Socket Acceptor<br/>backlog=1024"]
-    NettyBoss --> NettyWorker["Netty Worker EventLoops<br/>Non-blocking"]
-    NettyWorker --> JwtAuth["JWT Auth Filter"]
-    JwtAuth --> RateLimiter["Redis Token Bucket<br/>(1200 req/s, Burst: 2000)"]
-    RateLimiter --> Decision{"Token Available?"}
-    Decision -->|Yes| Downstream["Route to Downstream<br/>lb://currency-service"]
-    Decision -->|Surge| QueueBuffer["Async Ingress Queue<br/>Kafka Buffer Topic"]
-    QueueBuffer --> Http202["Return 202 Accepted<br/>+ X-Tracking-Id"]
+    Clients["Customer & Partner Channels"] --> EdgeLoop["Non-Blocking Edge Engine"]
+    EdgeLoop --> Security["Identity & Traceability Check"]
+    Security --> RateShield["Fair-Usage Rate Shield<br/>(1,200 req/s, Burst: 2,000)"]
+    RateShield --> Decision{"Traffic Mode?"}
+    Decision -->|"Standard Route"| Downstream["Healthy Backend Services"]
+    Decision -->|"Order Surge Buffer"| QueueBuffer["Async Order Queue<br/>(Kafka Ingress Stream)"]
+    QueueBuffer --> Http202["Instant 202 Accepted<br/>+ Tracking Receipt"]
 ```
 
 ---
 
-## 3. Dynamic Configuration Parameters
+## 3. Operational Tuning Parameters
+
+Rate limits and surge buffering are externalized for zero-downtime operational tuning:
 
 ```yaml
 gateway:
@@ -53,9 +58,11 @@ gateway:
 
 ---
 
-## 4. Performance Certification (Agent 5 Certified)
-* **Sustained Load**: **1,050 RPS** for 10 minutes
-* **HTTP 529 Errors**: **0 (Zero)**
-* **HTTP 429 Drops**: **0 (Zero)**
-* **P99 Gateway Latency**: **6.1 ms** (JWT + Token Bucket check)
-* **Total End-to-End P99**: **78.6 ms** (Passes < 120ms SLA)
+## 4. Target SLA & Resilience Commitments
+
+| SLA Dimension | Target Commitment | Protection Mechanism |
+| :--- | :--- | :--- |
+| **Sustained Throughput** | `1,000+ RPS` | Non-blocking event loop + horizontal Kubernetes autoscaling |
+| **Edge Rate Check Latency** | `< 10 ms` | In-memory Redis token bucket |
+| **Order Drop Rate Under Surges** | `0%` (`Zero HTTP 529`) | Asynchronous `202 Accepted` surge queue buffering |
+| **End-to-End P99 SLA** | `< 120 ms` | Tuned connection pools and non-blocking routing |

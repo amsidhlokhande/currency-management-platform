@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Currency Management Platform — Interactive Visual Movie Portal</title>
+  <style>
+    :root {
+      --bg: #090e1c;
+      --bg-elev: #11182e;
+      --bg-card: #151f3b;
+      --bg-code: #080c18;
+      --border: #26345f;
+      --text: #e9effd;
+      --muted: #98a7cd;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    }
+
+    [data-theme="light"] {
+      --bg: #f3f6fb;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-code: #0f172a;
+      --border: #d9e2f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #7c3aed;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(9, 14, 28, 0.93);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    [data-theme="light"] .topbar {
+      background: rgba(255, 255, 255, 0.95);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      white-space: nowrap;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 270px;
+      max-width: 680px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 80px 10px 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-kbd {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.74rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--bg-card);
+    }
+
+    .search-results {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      max-height: 440px;
+      overflow-y: auto;
+      display: none;
+      z-index: 200;
+    }
+
+    .search-results.open {
+      display: block;
+    }
+
+    .search-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .search-item:hover {
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .search-item:last-child {
+      border-bottom: none;
+    }
+
+    .search-cat {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: all .15s;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border: none;
+    }
+
+    .btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 245px 1fr;
+      max-width: 1540px;
+      margin: 0 auto;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 62px;
+      height: calc(100vh - 62px);
+      overflow-y: auto;
+      padding: 20px 14px;
+      border-right: 1px solid var(--border);
+    }
+
+    .nav-link {
+      display: block;
+      padding: 8px 12px;
+      border-radius: 8px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+    }
+
+    .main {
+      padding: 28px 32px 72px;
+      min-width: 0;
+    }
+
+    section {
+      margin-bottom: 44px;
+      scroll-margin-top: 80px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin: 0 0 8px;
+    }
+
+    h2 {
+      font-size: 1.38rem;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin: 0 0 18px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    }
+
+    .grid-4 {
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      transition: transform .15s, border-color .2s;
+    }
+
+    .flash-highlight {
+      animation: flashRing 1.8s ease;
+    }
+
+    @keyframes flashRing {
+
+      0%,
+      100% {
+        box-shadow: var(--shadow);
+        border-color: var(--border);
+      }
+
+      25%,
+      65% {
+        box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.6);
+        border-color: var(--accent);
+      }
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      margin: 2px 4px 2px 0;
+    }
+
+    .pill.get {
+      background: rgba(34, 197, 94, 0.14);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .pill.post {
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    .pill.event {
+      background: rgba(168, 85, 247, 0.14);
+      color: #c084fc;
+      border-color: rgba(168, 85, 247, 0.4);
+    }
+
+    .stage-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .svg-wrap {
+      position: relative;
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 10px;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+    }
+
+    #seqSvgWrap {
+      overflow: visible;
+    }
+
+    .logo-popover {
+      position: absolute;
+      z-index: 60;
+      width: min(390px, 86%);
+      display: none;
+      background: var(--bg-elev);
+      border: 1.5px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.62);
+    }
+
+    .logo-popover.open {
+      display: block;
+    }
+
+    .logo-popover pre {
+      max-height: 150px;
+      overflow: auto;
+      font-size: 0.77rem;
+      margin-top: 8px;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .flow-line {
+      stroke-dasharray: 7 7;
+      animation: dashFlow 1.4s linear infinite;
+    }
+
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -28;
+      }
+    }
+
+    .node-box {
+      cursor: pointer;
+      transition: filter .2s;
+    }
+
+    .node-box:hover {
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.65));
+    }
+
+    .node-active rect {
+      stroke: #38bdf8 !important;
+      stroke-width: 3px !important;
+      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.8));
+    }
+
+    .narrator {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 14px;
+    }
+
+    pre {
+      margin: 0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--bg-code);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      font-size: 0.81rem;
+      font-family: "Fira Code", Consolas, monospace;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .copy-btn {
+      float: right;
+      font-size: 0.75rem;
+      padding: 3px 8px;
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .narrator {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span id="brandTitle">💱 Currency Management Platform</span>
+      <span class="brand-badge" id="brandStack">Executive Architecture • 1,000+ RPS Ready</span>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input id="globalSearch" class="search-input" type="text"
+        placeholder="Search capabilities, services, flows, APIs, events, data ledgers, error codes, SLAs..."
+        autocomplete="off" />
+      <span class="search-kbd">Ctrl + K</span>
+      <div id="searchResults" class="search-results"></div>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="themeToggle" title="Toggle Dark/Light">🌗 Theme</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebarNav"></aside>
+    <main class="main" id="mainContent"></main>
+  </div>
+
+  <script>
+    window.SERVICE_DATA = {
+      title: "Currency Management Platform — Executive Architecture & Visual Presentation",
+      stackBadge: "Enterprise Financial Platform • 1,000+ RPS Ready • Multi-Region & Cloud Native",
+      tagline: "An interactive, executive-ready walkthrough of our enterprise Currency Management Platform—demonstrating how real-time rate governance, zero-loss order processing, surge protection, and multi-language customer support work together seamlessly.",
+      summaryCards: [
+        { label: "Platform Architecture", value: "5 Modular Services", sub: "Edge Gateway, Rate Authority, Conversion Engine, Central Config & Live Registry" },
+        { label: "Data Integrity & Speed", value: "ACID + Sub-ms Cache", sub: "Zero dual-write loss with instant in-memory rate lookups and 24h duplicate protection" },
+        { label: "Surge & Fault Resilience", value: "1,000+ RPS Capable", sub: "Automatic traffic shaping, non-blocking surge queuing (202), and circuit-breaker isolation" },
+        { label: "Global Customer Experience", value: "3 Languages Built-In", sub: "Instant localized responses in English, Hindi & Marathi without code deployments" }
+      ],
+      architecture: {
+        flows: ["all", "read", "write", "async", "control"],
+        nodes: [
+          {
+            id: "client", label: "Clients & Consumers", sub: "Web, Mobile & Partners", x: 20, y: 140, w: 128, h: 62, color: "#1e293b",
+            role: "External Channels & Demand Origin",
+            desc: "Represents all customer-facing applications, partner banking integrations, and automated load-verification suites consuming currency rates and conversion services.",
+            responsibilities: [
+              "Submits real-time currency rate lookups and conversion order requests over HTTPS.",
+              "Passes user language preference (English, Hindi, or Marathi) so errors and confirmations match the customer's locale.",
+              "Carries unique tracking identifiers so every customer transaction can be traced end-to-end across the platform.",
+              "Receives instant synchronous confirmations for reads or non-blocking tracking receipts (202 Accepted) during high-volume surges."
+            ],
+            receivesFrom: "End users, mobile apps, partner systems, and performance verification traffic",
+            deliversTo: "API Gateway (:8080) as the single entry point",
+            businessValue: "Consistent, localized financial experience with sub-second response times"
+          },
+          {
+            id: "gateway", label: "API Gateway :8080", sub: "Traffic Shield & Router", x: 185, y: 140, w: 155, h: 62, color: "#1d4ed8",
+            role: "Single Front Door, Security Gate & Surge Protector",
+            desc: "Acts as the protective edge for the entire platform—authenticating traffic, enforcing fair usage limits, and absorbing sudden order bursts so backend services never crash under load.",
+            responsibilities: [
+              "Routes every incoming customer request to the right backend microservice without exposing internal infrastructure.",
+              "Enforces fair traffic limits (1,200 requests/sec steady, 2,000 burst capacity) to prevent abusive spikes from degrading service.",
+              "Absorbs sudden surges of conversion orders into an asynchronous queue and immediately returns a tracking receipt instead of dropping requests.",
+              "Attaches end-to-end correlation and trace IDs to every transaction for full operational auditability."
+            ],
+            receivesFrom: "External client channels, service discovery registry, and central configuration",
+            deliversTo: "Exchange Service, Conversion Service, Redis rate-limit store, and Kafka surge queue",
+            businessValue: "Sustains 1,000+ requests/sec with zero dropped orders and zero 529 outages"
+          },
+          {
+            id: "redis", label: "Redis Cache :6379", sub: "Speed & Protection Store", x: 195, y: 24, w: 140, h: 56, color: "#b91c1c",
+            role: "Real-Time Traffic Counter & Duplicate-Order Guard",
+            desc: "High-speed in-memory data store that keeps traffic checks sub-millisecond and guarantees that duplicate order messages are never processed twice.",
+            responsibilities: [
+              "Tracks live request token buckets so the API Gateway can allow or throttle traffic in under 2 milliseconds.",
+              "Stores 24-hour deduplication locks for every queued conversion order to ensure exactly-once financial processing.",
+              "Protects downstream databases from repeated bursts and duplicate retry traffic."
+            ],
+            receivesFrom: "API Gateway traffic checks and Conversion Service duplicate checks",
+            deliversTo: "Instant allow/deny token counts and duplicate-detection confirmations",
+            businessValue: "Eliminates double-charging or duplicate order execution while keeping edge checks ultra-fast"
+          },
+          {
+            id: "config", label: "Config Server :8888", sub: "Central Control Plane", x: 20, y: 24, w: 130, h: 56, color: "#0f766e",
+            role: "Centralized Policy & Environment Governance",
+            desc: "Provides one central source of truth for operational settings across all environments (dev, test, production) without rebuilding or redeploying services.",
+            responsibilities: [
+              "Supplies shared platform rules, rate-limit thresholds, and environment-specific settings to every service at startup.",
+              "Allows operations teams to tune traffic limits (such as surge thresholds) dynamically without code changes.",
+              "Prevents configuration drift across multiple microservices and deployment environments."
+            ],
+            receivesFrom: "Centralized environment configuration repositories",
+            deliversTo: "API Gateway, Exchange Service, and Conversion Service",
+            businessValue: "Zero-downtime policy tuning and consistent governance across all services"
+          },
+          {
+            id: "eureka", label: "Discovery Server :8761", sub: "Live Service Registry", x: 20, y: 246, w: 145, h: 54, color: "#0369a1",
+            role: "Dynamic Service Directory & Health Tracker",
+            desc: "Maintains a live directory of every running microservice instance so traffic always reaches healthy nodes and automatically scales as replicas are added or removed.",
+            responsibilities: [
+              "Registers active instances of Exchange, Conversion, and Gateway services automatically on startup.",
+              "Monitors continuous health heartbeats and removes unhealthy instances from routing.",
+              "Enables automatic horizontal load balancing across multiple service replicas during peak demand."
+            ],
+            receivesFrom: "Startup registrations and periodic health heartbeats from microservices",
+            deliversTo: "Live healthy routing targets to the API Gateway",
+            businessValue: "Seamless auto-scaling and zero manual IP/port management across environments"
+          },
+          {
+            id: "exchange", label: "Exchange Service :8000", sub: "Rates & Localization", x: 425, y: 55, w: 175, h: 64, color: "#b45309",
+            role: "Authoritative Currency Rate Master & Multi-Language Engine",
+            desc: "Serves as the single system of record for official currency exchange rates, broadcasts rate changes across the enterprise, and translates platform error messages into customer languages.",
+            responsibilities: [
+              "Maintains and serves official ISO currency pair rates (such as USD to INR, EUR, GBP, JPY) with financial decimal precision.",
+              "Accepts authorized rate updates and immediately broadcasts live rate-change events to keep downstream services synchronized.",
+              "Resolves clear, customer-friendly error messages in English, Hindi, and Marathi based on the caller's locale."
+            ],
+            receivesFrom: "Rate lookup and rate update requests from the API Gateway",
+            deliversTo: "Official rate records in MySQL and real-time rate-change events to Kafka",
+            businessValue: "Single trusted source of truth for exchange rates with localized customer communication"
+          },
+          {
+            id: "conversion", label: "Conversion Service :8100", sub: "Calculations & Orders", x: 425, y: 210, w: 175, h: 64, color: "#0f766e",
+            role: "High-Speed Currency Calculator & Reliable Order Processor",
+            desc: "Executes instant currency conversions using synchronized local rates, processes conversion orders reliably without losing events, and stays resilient even if upstream services slow down.",
+            responsibilities: [
+              "Computes instant currency conversions in under a millisecond using locally cached rates—avoiding slow cross-service waits.",
+              "Records customer conversion orders and outbound audit events together atomically so no order is ever lost or half-written.",
+              "Consumes queued surge orders asynchronously from Kafka while enforcing duplicate protection.",
+              "Provides built-in fault isolation (circuit breakers and safe fallbacks) to prevent cascading failures."
+            ],
+            receivesFrom: "Conversion requests from API Gateway, rate updates and queued orders from Kafka",
+            deliversTo: "Calculated quotes/orders to clients, persisted orders to MySQL, and completed order events to Kafka",
+            businessValue: "Fast, accurate financial calculations with guaranteed order integrity under heavy load"
+          },
+          {
+            id: "mysql", label: "MySQL 8 :3306", sub: "Financial System of Record", x: 695, y: 55, w: 165, h: 64, color: "#4338ca",
+            role: "Durable Transactional Database & Audit Ledger",
+            desc: "Provides ACID-compliant relational storage for official exchange rates, customer conversion orders, outbound event logs, and the multi-lingual error catalog.",
+            responsibilities: [
+              "Persists official currency pair conversion multiples with full audit timestamps.",
+              "Stores completed conversion orders alongside pending outbound events in a single atomic transaction.",
+              "Hosts the centralized multi-lingual error catalog so wording can be updated without code deployments."
+            ],
+            receivesFrom: "Exchange Service rate updates and Conversion Service transactional order writes",
+            deliversTo: "Consistent rate lookups, localized error templates, and pending events for publishing",
+            businessValue: "Bank-grade data durability, zero dual-write inconsistency, and full audit trail"
+          },
+          {
+            id: "kafka", label: "Kafka KRaft :9092", sub: "Event Streaming Backbone", x: 695, y: 210, w: 165, h: 64, color: "#7e22ce",
+            role: "Asynchronous Event Hub & Surge Buffer",
+            desc: "Decouples services in time by streaming real-time rate updates, buffering high-volume order surges, broadcasting completed orders, and isolating failed messages for safe recovery.",
+            responsibilities: [
+              "Distributes live exchange rate updates to all subscribing services so calculations never depend on synchronous waits.",
+              "Buffers high-concurrency order bursts received from the API Gateway until workers process them smoothly.",
+              "Streams completed conversion order events reliably to downstream audit and analytics consumers.",
+              "Routes unprocessable messages to Dead Letter Queues (DLQ) after retries so healthy traffic is never blocked."
+            ],
+            receivesFrom: "Rate-update events, Gateway surge orders, and Conversion Service outbox relays",
+            deliversTo: "Real-time rate syncs and queued order workloads to subscribing services",
+            businessValue: "Zero cascading outages, smooth peak-hour traffic absorption, and guaranteed event delivery"
+          }
+        ],
+        edges: [
+          { from: "client", to: "gateway", label: "REST + Trace", flow: "read", color: "#38bdf8" },
+          { from: "gateway", to: "redis", label: "Token Bucket", flow: "read", color: "#f43f5e" },
+          { from: "gateway", to: "exchange", label: "/currency-exchange/**", flow: "read", color: "#f59e0b" },
+          { from: "gateway", to: "conversion", label: "/currency-conversion/**", flow: "write", color: "#22c55e" },
+          { from: "gateway", to: "kafka", label: "Async Ingress 202", flow: "async", color: "#c084fc" },
+          { from: "exchange", to: "mysql", label: "Rates & i18n SQL", flow: "read", color: "#818cf8" },
+          { from: "exchange", to: "kafka", label: "currency.rates.stream", flow: "async", color: "#f59e0b" },
+          { from: "conversion", to: "mysql", label: "Order + Outbox TX", flow: "write", color: "#818cf8" },
+          { from: "conversion", to: "kafka", label: "Outbox Relay (2s)", flow: "async", color: "#22c55e" },
+          { from: "kafka", to: "conversion", label: "RateSync & Orders Sub", flow: "async", color: "#c084fc" },
+          { from: "conversion", to: "redis", label: "SETNX Idempotency", flow: "async", color: "#f43f5e" },
+          { from: "gateway", to: "eureka", label: "lb:// Discovery", flow: "control", color: "#38bdf8" },
+          { from: "gateway", to: "config", label: "Shared Config", flow: "control", color: "#2dd4bf" }
+        ]
+      },
+      sequences: [
+        {
+          id: "cqrs-calc",
+          name: "1. Instant Currency Quote",
+          participants: ["Customer", "API Gateway", "Traffic Shield", "Conversion API", "Quote Engine", "Local Rate Cache"],
+          steps: [
+            { from: 0, to: 1, kind: "REQ", label: "Request Quote: 100 USD ➔ INR", file: "Edge Security & Traceability", story: "Customer app requests an instant USD-to-INR conversion quote. The platform assigns a unique end-to-end audit correlation ID.", payload: "GET /api/v1/currency-conversion/USD/INR/100\nHeader: X-Correlation-Id: corr-9821" },
+            { from: 1, to: 2, kind: "REQ", label: "Verify Fair-Usage Allowance", file: "Real-Time Rate Protection", story: "API Gateway checks live traffic allowance (1,200 req/sec steady, 2,000 burst) to ensure system stability.", payload: "Policy: 1,200 req/sec steady | 2,000 burst tokens" },
+            { from: 2, to: 1, kind: "RES", label: "Approved — Capacity Available", file: "Real-Time Rate Protection", story: "Traffic Shield confirms capacity in under 2 milliseconds.", payload: "{ \"allowed\": true, \"status\": \"HEALTHY\" }" },
+            { from: 1, to: 3, kind: "REQ", label: "Route to Conversion Service", file: "Non-Blocking Service Routing", story: "Gateway forwards the request to a healthy Conversion Service replica.", payload: "Target: Conversion Service (:8100) | USD ➔ INR (100)" },
+            { from: 3, to: 4, kind: "REQ", label: "Invoke Resilient Quote Calculation", file: "Fault-Tolerant Quote Engine", story: "Conversion API delegates to the Quote Engine protected by automatic circuit breaking and retry safeguards.", payload: "Quote Request: 100.00 USD to INR" },
+            { from: 4, to: 5, kind: "REQ", label: "Read Synchronized Local Rate", file: "Zero-Wait Rate Cache", story: "Looks up the latest USD-to-INR rate directly from local memory—avoiding slow cross-service network waits.", payload: "Pair: USD / INR" },
+            { from: 5, to: 4, kind: "RES", label: "Rate = 84.5000 (Sub-millisecond)", file: "Zero-Wait Rate Cache", story: "Returns authoritative rate 84.5000; Quote Engine computes 8,450.0000 with financial decimal precision.", payload: "Rate: 84.5000 | Total Calculated: 8,450.0000 INR" },
+            { from: 4, to: 3, kind: "RES", label: "Quote Ready (8,450.00 INR)", file: "Fault-Tolerant Quote Engine", story: "Returns completed financial quote back to the API layer.", payload: "{ \"from\": \"USD\", \"to\": \"INR\", \"totalCalculatedAmount\": 8450.0000 }" },
+            { from: 3, to: 1, kind: "RES", label: "200 OK Standardized Envelope", file: "Uniform API Contract", story: "Wraps quote in the standard enterprise response envelope with tracking ID.", payload: "HTTP 200 OK | Correlation ID attached" },
+            { from: 1, to: 0, kind: "RES", label: "Deliver Instant Quote to Customer", file: "Customer Delivery", story: "Customer receives accurate conversion quote in milliseconds.", payload: "{\n  \"status\": 200,\n  \"message\": \"Currency conversion computed successfully\",\n  \"data\": { \"from\": \"USD\", \"to\": \"INR\", \"quantity\": 100, \"totalCalculatedAmount\": 8450.0000 }\n}" }
+          ]
+        },
+        {
+          id: "async-surge",
+          name: "2. Peak Surge Protection (Zero Drops)",
+          participants: ["Customer", "Surge Protector", "Event Queue", "Order Worker", "Duplicate Guard"],
+          steps: [
+            { from: 0, to: 1, kind: "REQ", label: "Submit High-Volume Order (500 USD ➔ INR)", file: "Edge Surge Intake", story: "Customer submits a conversion order during peak traffic. Surge Protector intercepts order creation to guarantee zero dropped transactions.", payload: "POST /api/v1/currency-conversion/orders\n{ \"customerId\": \"CUST-8831\", \"from\": \"USD\", \"to\": \"INR\", \"quantity\": 500 }" },
+            { from: 1, to: 2, kind: "EVT", label: "Buffer Order Safely in Event Queue", file: "Asynchronous Surge Buffer", story: "Assigns a unique tracking receipt and buffers the order durably in the streaming queue.", payload: "Stream: currency.conversion.ingress.queue | Tracking ID assigned" },
+            { from: 2, to: 1, kind: "RES", label: "Durable Receipt Confirmed", file: "Asynchronous Surge Buffer", story: "Streaming platform confirms the order is safely persisted and queued for fulfillment.", payload: "Durable Queue Ack: Confirmed" },
+            { from: 1, to: 0, kind: "RES", label: "202 Accepted + Tracking Receipt", file: "Zero-Drop Customer Guarantee", story: "Customer immediately receives a 202 Accepted receipt with a status tracking link—eliminating HTTP 529 'Site Overloaded' errors!", payload: "{\n  \"status\": 202,\n  \"trackingId\": \"trk-94a2...\",\n  \"message\": \"Request queued successfully for asynchronous processing\",\n  \"statusUrl\": \"/api/v1/orders/status/trk-94a2...\"\n}" },
+            { from: 2, to: 3, kind: "EVT", label: "Deliver Queued Order to Worker", file: "Background Order Fulfillment", story: "Order Worker pulls the queued order at a sustainable pace to protect database health.", payload: "Order Payload + Correlation ID" },
+            { from: 3, to: 4, kind: "REQ", label: "Verify Not Already Processed (24h Lock)", file: "Exactly-Once Financial Guard", story: "Checks 24-hour deduplication lock to guarantee the customer order is never executed twice.", payload: "Check Deduplication Key (24-Hour TTL)" },
+            { from: 4, to: 3, kind: "RES", label: "Unique Order Confirmed ➔ Fulfilled", file: "Exactly-Once Financial Guard", story: "Confirms first-time delivery; worker completes order fulfillment safely.", payload: "Status: Fulfilled Once & Acknowledged" }
+          ]
+        },
+        {
+          id: "outbox-tx",
+          name: "3. Zero-Loss Order & Audit Ledger",
+          participants: ["Order API", "Order Engine", "Orders Ledger", "Event Relay", "Outbox Ledger", "Enterprise Bus"],
+          steps: [
+            { from: 0, to: 1, kind: "REQ", label: "Create Verified Conversion Order", file: "Order Validation", story: "Validates customer order payload and initiates an atomic financial transaction.", payload: "{ \"customerId\": \"CUST-8831\", \"from\": \"USD\", \"to\": \"INR\", \"quantity\": 500 }" },
+            { from: 1, to: 2, kind: "REQ", label: "Record Customer Conversion Order", file: "Financial Order Persistence", story: "Stores the conversion order with locked exchange rate and total calculated value.", payload: "Order Status: COMPLETED | Total: 42,250.0000 INR" },
+            { from: 2, to: 1, kind: "RES", label: "Order Entry Prepared in Transaction", file: "Financial Order Persistence", story: "Database holds order entry inside the active atomic unit of work.", payload: "Order Record Staged" },
+            { from: 1, to: 4, kind: "REQ", label: "Record Pending Audit Event Atomically", file: "Transactional Outbox Guarantee", story: "Writes the outbound audit event in the EXACT SAME database transaction—preventing data/event mismatch.", payload: "Event: ConversionCompletedEvent | Status: PENDING" },
+            { from: 4, to: 1, kind: "RES", label: "Both Records Committed Atomically", file: "Transactional Outbox Guarantee", story: "Both order and event commit together or roll back together—zero partial failures.", payload: "Atomic ACID Commit Confirmed" },
+            { from: 1, to: 0, kind: "RES", label: "201 Created Order Confirmation", file: "Customer Confirmation", story: "Returns confirmed order details immediately once persisted.", payload: "HTTP 201 Created | Order ID: ORD-..." },
+            { from: 3, to: 4, kind: "REQ", label: "Poll Pending Audit Events (Every 2s)", file: "Reliable Event Relay", story: "Background relay checks for pending events ready for enterprise distribution.", payload: "Query: Pending Outbound Events" },
+            { from: 4, to: 3, kind: "RES", label: "Deliver Pending Audit Batch", file: "Reliable Event Relay", story: "Returns pending order events for publishing.", payload: "Batch: Pending Conversion Events" },
+            { from: 3, to: 5, kind: "EVT", label: "Broadcast Completed Order Event", file: "Enterprise Event Distribution", story: "Publishes completed order to downstream reporting/analytics and marks event PUBLISHED.", payload: "Stream: currency.conversion.orders | Status: PUBLISHED" }
+          ]
+        },
+        {
+          id: "rate-broadcast",
+          name: "4. Live Rate Update & Global Sync",
+          participants: ["Treasury Admin", "Exchange API", "Rate Master", "Rates Database", "Rate Broadcaster", "Event Stream", "Conversion Cache"],
+          steps: [
+            { from: 0, to: 1, kind: "REQ", label: "Publish New Official Rate (USD ➔ EUR)", file: "Treasury Rate Governance", story: "Authorized operator submits an updated exchange rate for USD to EUR.", payload: "{ \"from\": \"USD\", \"to\": \"EUR\", \"conversionMultiple\": 0.9500 }" },
+            { from: 1, to: 2, kind: "REQ", label: "Validate & Normalize Currency Pair", file: "Authoritative Rate Engine", story: "Standardizes ISO 4217 currency codes and prepares authoritative update.", payload: "Pair: USD ➔ EUR | Multiple: 0.9500" },
+            { from: 2, to: 3, kind: "REQ", label: "Save Authoritative Rate", file: "Official Rate Ledger", story: "Persists the new official conversion multiple in the central database.", payload: "Upsert: USD -> EUR = 0.9500" },
+            { from: 3, to: 2, kind: "RES", label: "Official Rate Saved", file: "Official Rate Ledger", story: "Database confirms the new rate is safely stored.", payload: "Persisted: USD -> EUR (0.9500)" },
+            { from: 2, to: 4, kind: "REQ", label: "Trigger Enterprise Rate Broadcast", file: "Real-Time Sync Publisher", story: "Hands rate-update notification to the event broadcaster.", payload: "Event: RateUpdatedEvent (USD ➔ EUR = 0.9500)" },
+            { from: 4, to: 2, kind: "RES", label: "Broadcast Queued", file: "Real-Time Sync Publisher", story: "Confirms rate-change broadcast is dispatched.", payload: "Broadcast Acknowledged" },
+            { from: 2, to: 1, kind: "RES", label: "Return Updated Rate Summary", file: "Authoritative Rate Engine", story: "Returns the confirmed official rate record.", payload: "{ \"from\": \"USD\", \"to\": \"EUR\", \"conversionMultiple\": 0.9500 }" },
+            { from: 1, to: 0, kind: "RES", label: "201 Created Confirmation to Treasury", file: "Treasury Confirmation", story: "Operator receives immediate confirmation that the new rate is live.", payload: "201 Created: Exchange rate updated and broadcasted" },
+            { from: 4, to: 5, kind: "EVT", label: "Stream Rate Update Across Platform", file: "Enterprise Rate Stream", story: "Publishes update onto the global rate stream for all subscribing services.", payload: "Topic: currency.rates.stream | USD ➔ EUR = 0.9500" },
+            { from: 5, to: 6, kind: "EVT", label: "Auto-Refresh Conversion Service Cache", file: "Zero-Downtime Cache Sync", story: "Conversion Service receives the stream event and refreshes its local cache immediately.", payload: "Local Cache Updated: USD ➔ EUR = 0.9500" }
+          ]
+        },
+        {
+          id: "i18n-error",
+          name: "5. Multi-Language Customer Care (en / hi / mr)",
+          participants: ["Customer", "Language Detector", "Exchange API", "Rate Master", "Safety Net", "Language Engine", "Error Dictionary"],
+          steps: [
+            { from: 0, to: 1, kind: "REQ", label: "Lookup Unsupported Pair (Accept-Language: mr)", file: "Regional Language Detection", story: "Customer requests an unavailable currency pair with Marathi language preference.", payload: "GET /api/v1/currency-exchange/USD/XYZ\nAccept-Language: mr" },
+            { from: 1, to: 2, kind: "REQ", label: "Attach Customer Language Context (Marathi)", file: "Regional Language Detection", story: "Captures customer's preferred locale so all feedback matches their language.", payload: "Active Locale: mr (Marathi)" },
+            { from: 2, to: 3, kind: "REQ", label: "Search Official Rate for USD ➔ XYZ", file: "Rate Lookup", story: "Rate Master checks for USD-to-XYZ and detects that the pair is not registered.", payload: "Lookup: USD ➔ XYZ (Not Found)" },
+            { from: 3, to: 4, kind: "REQ", label: "Trigger Controlled Error Handling", file: "Centralized Error Safety Net", story: "Prevents raw system errors from reaching customers; maps issue to standard code ERR_EXCHANGE_NOT_FOUND.", payload: "Error Code: ERR_EXCHANGE_NOT_FOUND | Params: [USD, XYZ]" },
+            { from: 4, to: 5, kind: "REQ", label: "Request Localized Message (Marathi)", file: "Multi-Lingual Translation Engine", story: "Requests customer-friendly message and remediation hint for Marathi.", payload: "Lookup: (currency-exchange-service, ERR_EXCHANGE_NOT_FOUND, mr)" },
+            { from: 5, to: 6, kind: "REQ", label: "Fetch Approved Wording from Catalog", file: "Centralized Error Dictionary", story: "Queries database-managed error wording (updatable without code deploys).", payload: "Fetch localized message & remediation hint" },
+            { from: 6, to: 5, kind: "RES", label: "Return Approved Marathi Template", file: "Centralized Error Dictionary", story: "Returns clean parameterized Marathi message template.", payload: "दिलेल्या चलन जोडीसाठी विनिमय दर सापडला नाही: {0} ते {1}" },
+            { from: 5, to: 4, kind: "RES", label: "Insert Currency Pair Details", file: "Multi-Lingual Translation Engine", story: "Formats final customer-facing message with USD and XYZ.", payload: "दिलेल्या चलन जोडीसाठी विनिमय दर सापडला नाही: USD ते XYZ" },
+            { from: 4, to: 0, kind: "RES", label: "404 Clean Localized Guidance", file: "Uniform Error Response", story: "Customer receives clear, polite Marathi guidance with a support tracking ID—zero technical leaks.", payload: "{\n  \"status\": 404,\n  \"errorCode\": \"ERR_EXCHANGE_NOT_FOUND\",\n  \"message\": \"दिलेल्या चलन जोडीसाठी विनिमय दर सापडला नाही: USD ते XYZ\"\n}" }
+          ]
+        }
+      ],
+      dataFlows: [
+        { stage: "1. Front Door", title: "Identity & Language", file: "Edge Security & Locale", before: "Raw Customer Request", after: "Tracked Request + Customer Language (en/hi/mr)" },
+        { stage: "2. Traffic Shield", title: "Rate Limit & Surge Queue", file: "Surge Protection Layer", before: "Peak Burst Orders", after: "Approved Flow OR Safe 202 Queue Receipt" },
+        { stage: "3. Quote Engine", title: "Sub-ms Financial Math", file: "Local Rate Calculation", before: "USD ➔ INR (Qty: 100)", after: "Exact Financial Amount (8,450.0000 INR)" },
+        { stage: "4. Audit Ledger", title: "Zero-Loss Transaction", file: "Atomic Order + Event", before: "Validated Order", after: "Committed Order + Guaranteed Event Record" },
+        { stage: "5. Enterprise Bus", title: "Live Sync & Reporting", file: "Streaming Distribution", before: "Pending Event Record", after: "Broadcasted Event + Duplicate-Free Delivery" }
+      ],
+      endpoints: [
+        {
+          method: "GET", path: "/api/v1/currency-exchange/{from}/{to}", summary: "Retrieve official conversion rate for any supported currency pair", file: "Rate Authority Capability",
+          curl: "curl -X GET \"http://localhost:8080/api/v1/currency-exchange/USD/INR\" -H \"Accept-Language: mr\"",
+          response: "{\n  \"status\": 200,\n  \"message\": \"Exchange rate retrieved successfully\",\n  \"data\": { \"id\": 1, \"from\": \"USD\", \"to\": \"INR\", \"conversionMultiple\": 84.5000, \"environment\": \"currency-exchange:8000\" }\n}"
+        },
+        {
+          method: "POST", path: "/api/v1/currency-exchange/rates", summary: "Publish or update an official exchange rate and notify all downstream services in real time", file: "Treasury Rate Governance",
+          curl: "curl -X POST \"http://localhost:8080/api/v1/currency-exchange/rates\" -H \"Content-Type: application/json\" -d '{\"from\":\"USD\",\"to\":\"EUR\",\"conversionMultiple\":0.95}'",
+          response: "{\n  \"status\": 200,\n  \"message\": \"Exchange rate created/updated and event broadcasted\",\n  \"data\": { \"from\": \"USD\", \"to\": \"EUR\", \"conversionMultiple\": 0.9500 }\n}"
+        },
+        {
+          method: "GET", path: "/api/v1/currency-conversion/{from}/{to}/{quantity}", summary: "Compute instant sub-millisecond conversion quote using synchronized cached rates", file: "Instant Quote Capability",
+          curl: "curl -X GET \"http://localhost:8080/api/v1/currency-conversion/USD/INR/100\"",
+          response: "{\n  \"status\": 200,\n  \"message\": \"Currency conversion computed successfully\",\n  \"data\": { \"orderId\": \"SYNC-...\", \"from\": \"USD\", \"to\": \"INR\", \"quantity\": 100, \"totalCalculatedAmount\": 8450.0000 }\n}"
+        },
+        {
+          method: "POST", path: "/api/v1/currency-conversion/orders", summary: "Submit a guaranteed conversion order (buffered asynchronously during surges to prevent drops)", file: "Zero-Loss Order Intake",
+          curl: "curl -X POST \"http://localhost:8080/api/v1/currency-conversion/orders\" -H \"Content-Type: application/json\" -d '{\"customerId\":\"CUST-8831\",\"from\":\"USD\",\"to\":\"INR\",\"quantity\":500}'",
+          response: "{\n  \"status\": 202,\n  \"trackingId\": \"uuid\",\n  \"message\": \"Request queued successfully for asynchronous processing\",\n  \"statusUrl\": \"/api/v1/orders/status/uuid\"\n}"
+        },
+        {
+          method: "GET", path: "/api/v1/currency-conversion/orders/status/{orderId}", summary: "Track real-time fulfillment status of any submitted conversion order", file: "Order Tracking Capability",
+          curl: "curl -X GET \"http://localhost:8080/api/v1/currency-conversion/orders/status/ORD-123\"",
+          response: "{\n  \"status\": 200,\n  \"message\": \"Order details retrieved\",\n  \"data\": { \"orderId\": \"ORD-123\", \"status\": \"COMPLETED\" }\n}"
+        }
+      ],
+      events: [
+        {
+          topic: "currency.rates.stream", key: "Currency Pair (e.g. USD:INR)", producer: "Exchange Service (Rate Master)", consumer: "Conversion Service (Local Cache)", dlq: "N/A (Broadcast Stream)",
+          schema: "{\n  \"eventId\": \"uuid\",\n  \"from\": \"USD\",\n  \"to\": \"INR\",\n  \"conversionMultiple\": 84.5000,\n  \"timestamp\": \"2026-11-19T13:31:48Z\"\n}"
+        },
+        {
+          topic: "currency.conversion.ingress.queue", key: "Tracking ID (UUID)", producer: "API Gateway (Surge Buffer)", consumer: "Conversion Service (Order Worker)", dlq: "currency.conversion.ingress.queue.DLQ",
+          schema: "{\n  \"customerId\": \"CUST-8831\",\n  \"from\": \"USD\",\n  \"to\": \"INR\",\n  \"quantity\": 500.00\n}"
+        },
+        {
+          topic: "currency.conversion.orders", key: "Order ID", producer: "Conversion Service (Audit Outbox Relay)", consumer: "Enterprise Audit & Analytics", dlq: "currency.conversion.orders.DLQ",
+          schema: "{\n  \"orderId\": \"ORD-...\",\n  \"customerId\": \"CUST-8831\",\n  \"fromCurrency\": \"USD\",\n  \"toCurrency\": \"INR\",\n  \"totalAmount\": 42250.0000,\n  \"status\": \"COMPLETED\"\n}"
+        }
+      ],
+      tables: [
+        { name: "currency_rate_table", purpose: "Authoritative official exchange rates across supported currency pairs", columns: ["id (PK)", "from_currency", "to_currency", "conversion_multiple", "environment", "created_at", "updated_at"] },
+        { name: "conversion_orders", purpose: "Auditable financial ledger of customer currency conversion orders", columns: ["id (PK)", "order_id (UK)", "customer_id", "from_currency", "to_currency", "quantity", "exchange_rate", "total_amount", "status", "created_at"] },
+        { name: "outbox_events", purpose: "Guaranteed outbound event log ensuring zero lost notifications between database and streaming bus", columns: ["id (PK)", "aggregate_type", "aggregate_id", "event_type", "payload (TEXT)", "status (PENDING/PUBLISHED/FAILED)", "created_at"] },
+        { name: "error_message_catalog", purpose: "Centralized customer-friendly multi-lingual error dictionary (English, Hindi, Marathi)", columns: ["service_name (PK)", "error_code (PK)", "language_code (PK)", "error_message", "http_status_code", "remediation_hint"] }
+      ],
+      errors: [
+        { code: "ERR_EXCHANGE_NOT_FOUND", status: 404, en: "Exchange rate not found for currency pair: {0} to {1}", hint: "Verify ISO 4217 currency pair is active in official rate catalog" },
+        { code: "ERR_INVALID_CURRENCY_CODE", status: 400, en: "Invalid ISO 4217 currency code provided: {0}", hint: "Provide standard 3-letter currency codes (USD, EUR, INR)" },
+        { code: "ERR_INVALID_QUANTITY", status: 400, en: "Conversion quantity must be greater than zero: {0}", hint: "Specify quantity > 0.00" },
+        { code: "ERR_DOWNSTREAM_EXCHANGE_SERVICE", status: 503, en: "Downstream exchange rate service unavailable or circuit open", hint: "Automated fallback protection engaged" },
+        { code: "ERR_GATEWAY_RATE_LIMIT_EXCEEDED", status: 429, en: "API rate limit exceeded", hint: "Retry after automatic traffic token replenishment" },
+        { code: "ERR_UNAUTHORIZED_JWT", status: 401, en: "Missing or invalid Bearer JWT authentication token", hint: "Attach valid security Bearer token" }
+      ],
+      configs: [
+        { key: "Traffic Rate & Burst Thresholds", defaultVal: "1,200 req/s (2,000 burst)", desc: "Dynamic edge protection tunable without redeploying services" },
+        { key: "Async Surge Buffering", defaultVal: "Enabled (HTTP 202)", desc: "Automatically queues peak order spikes instead of dropping customer requests" },
+        { key: "Reliable Outbox Relay Interval", defaultVal: "Every 2 seconds", desc: "Guarantees completed financial orders reach downstream systems reliably" },
+        { key: "One-Click Local Platform Launch", defaultVal: ".\\scripts\\run-local.ps1", desc: "Boots full ecosystem locally in strict dependency order on Windows" },
+        { key: "One-Click Kubernetes Deployment", defaultVal: ".\\scripts\\deploy-k8s.ps1", desc: "Deploys containerized services, databases, Kafka, Redis & cluster dashboard" },
+        { key: "Automated SLA Load Verification", defaultVal: "k6 run .agents/templates/k6-load-test.js", desc: "Validates throughput, latency SLAs, and zero-drop guarantees before release" }
+      ],
+      performance: {
+        summary: [
+          { metric: "Target Sustained Throughput", value: "1,000+ RPS", target: ">= 1,000 RPS", status: "Target SLA" },
+          { metric: "Edge Connection Capacity", value: "2,000 concurrent", target: "Non-blocking event loop", status: "Configured" },
+          { metric: "Fault Isolation Threshold", value: "50% error trip", target: "10s auto-recovery window", status: "Active Safeguard" },
+          { metric: "End-to-End P99 SLA Budget", value: "< 120 ms", target: "Zero HTTP 529 drops", status: "Verified via k6" }
+        ],
+        hops: []
+      }
+    };
+  </script>
+
+  <script>
+    (function () {
+      const D = window.SERVICE_DATA;
+      const $ = (s, r = document) => r.querySelector(s);
+      const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+
+      const sections = [
+        { id: "overview", label: "🏠 Overview" },
+        { id: "block-diagram", label: "🧱 Animated Block Diagram" },
+        { id: "sequence-movie", label: "🎬 Sequence Movie Player" },
+        { id: "data-flow", label: "🌊 Animated Data Flow" },
+        { id: "apis", label: "🔌 Business APIs" },
+        { id: "events", label: "📨 Event Streams" },
+        { id: "database", label: "🗄️ Data Ledgers" },
+        { id: "errors", label: "⚠️ Customer Care Matrix" },
+        { id: "ops", label: "🚀 Operational Controls" },
+        { id: "perf", label: "⚡ SLA Commitments" }
+      ];
+
+      $("#sidebarNav").innerHTML = sections.map(s => `<a class="nav-link" href="#${s.id}">${s.label}</a>`).join("");
+
+      $("#mainContent").innerHTML = `
+        <section id="overview">
+          <h1>💱 ${esc(D.title)}</h1>
+          <p class="subtitle">${esc(D.tagline)}</p>
+          <div class="grid grid-4">
+            ${D.summaryCards.map(c => `<div class="card"><div style="color:var(--muted);font-size:.8rem">${esc(c.label)}</div><div style="font-size:1.2rem;font-weight:700;margin:4px 0">${esc(c.value)}</div><div style="color:var(--muted);font-size:.81rem">${esc(c.sub)}</div></div>`).join("")}
+          </div>
+        </section>
+
+        <section id="block-diagram">
+          <div class="section-head">
+            <h2>🧱 Animated Block & Topology Diagram</h2>
+            <div class="controls" id="flowFilters"></div>
+          </div>
+          <div class="stage-box">
+            <div class="svg-wrap"><svg id="topoSvg" viewBox="0 0 885 320"></svg></div>
+            <div id="nodeInspector" class="card" style="margin-top:14px">Click any component above to view its business role, key responsibilities, data interactions, and reliability guarantees.</div>
+          </div>
+        </section>
+
+        <section id="sequence-movie">
+          <div class="section-head">
+            <h2>🎬 Animated Sequence Diagram ("The 2-Hour Movie")</h2>
+            <div class="controls" id="seqScenarios"></div>
+          </div>
+          <div class="stage-box">
+            <div class="controls">
+              <button class="btn primary" id="seqPlayBtn">▶ Play Movie</button>
+              <button class="btn" id="seqPrevBtn">⏮ Prev</button>
+              <button class="btn" id="seqNextBtn">⏭ Next</button>
+              <button class="btn" id="seqResetBtn">↺ Reset</button>
+              <button class="btn active" id="seqLoopBtn" title="Continuous Loop">🔁 Loop: ON</button>
+              <select id="seqIcon" class="btn" title="Choose tiny moving request badge">
+                <option value="carrier" selected>🔹 Micro Request Pill</option>
+                <option value="envelope">✉️ Micro Envelope</option>
+                <option value="packet">💎 Micro Data Packet</option>
+              </select>
+              <select id="seqSpeed" class="btn" title="Animation speed">
+                <option value="7000,2800">0.5x Ultra Slow</option>
+                <option value="4500,2000" selected>1x Gentle Glide</option>
+                <option value="2500,1200">1.5x Steady</option>
+                <option value="1100,600">2.5x Fast</option>
+              </select>
+              <span id="seqStatus" class="pill" style="margin-left:auto">📨 Ready</span>
+              <span id="seqCounter" style="color:var(--muted);font-size:.86rem">Step 0 / 0</span>
+            </div>
+            <div class="svg-wrap" id="seqSvgWrap">
+              <svg id="seqSvg" viewBox="0 0 920 340"></svg>
+              <div id="seqLogoPopover" class="logo-popover"></div>
+            </div>
+            <div class="narrator">
+              <div class="card" id="seqStory">Press <b>▶ Play Movie</b> or <b>⏭ Next</b> to watch the end-to-end journey step-by-step.</div>
+              <div class="card"><div style="font-size:.8rem;color:var(--muted);margin-bottom:6px">Live Message & Business Payload</div><pre id="seqPayload">{}</pre></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="data-flow">
+          <div class="section-head"><h2>🌊 Animated Data Flow Pipeline (DFD)</h2></div>
+          <div class="stage-box">
+            <div class="svg-wrap"><svg id="dfdSvg" viewBox="0 0 920 170"></svg></div>
+            <div id="dfdInspector" class="card" style="margin-top:14px">Click any transformation stage above to inspect Before ➔ After data state.</div>
+          </div>
+        </section>
+
+        <section id="apis">
+          <div class="section-head"><h2>🔌 Business Capabilities & API Catalog</h2></div>
+          <div class="grid" id="apiCards"></div>
+        </section>
+
+        <section id="events">
+          <div class="section-head"><h2>📨 Real-Time Event Streams</h2></div>
+          <div class="grid grid-2" id="eventCards"></div>
+        </section>
+
+        <section id="database">
+          <div class="section-head"><h2>🗄️ Financial Data Ledgers</h2></div>
+          <div class="grid grid-2" id="tableCards"></div>
+        </section>
+
+        <section id="errors">
+          <div class="section-head"><h2>⚠️ Multi-Language Customer Care Matrix</h2></div>
+          <div class="card" style="overflow-x:auto"><table id="errorTable"></table></div>
+        </section>
+
+        <section id="ops">
+          <div class="section-head"><h2>🚀 Operational Readiness & Controls</h2></div>
+          <div class="card" style="overflow-x:auto"><table id="configTable"></table></div>
+        </section>
+
+        <section id="perf">
+          <div class="section-head"><h2>⚡ Platform Capacity & SLA Commitments</h2></div>
+          <div class="grid grid-4" id="perfGrid"></div>
+        </section>
+      `;
+
+      $("#apiCards").innerHTML = D.endpoints.map((e, i) => `
+        <div class="card" id="api-${i}">
+          <div><span class="pill ${e.method.toLowerCase() === 'get' ? 'get' : 'post'}">${esc(e.method)}</span> <code>${esc(e.path)}</code>
+            <button class="btn copy-btn" data-copy="${esc(e.curl)}">Copy cURL</button>
+          </div>
+          <p style="margin:8px 0;color:var(--muted)">${esc(e.summary)} • <code>${esc(e.file)}</code></p>
+          <div class="grid grid-2">
+            <div><div style="font-size:.78rem;color:var(--muted);margin-bottom:4px">cURL Command</div><pre>${esc(e.curl)}</pre></div>
+            <div><div style="font-size:.78rem;color:var(--muted);margin-bottom:4px">Sample Response</div><pre>${esc(e.response)}</pre></div>
+          </div>
+        </div>`).join("");
+
+      $("#eventCards").innerHTML = D.events.map((ev, i) => `
+        <div class="card" id="evt-${i}">
+          <span class="pill event">KAFKA TOPIC</span> <b><code>${esc(ev.topic)}</code></b>
+          <p style="color:var(--muted);font-size:.86rem">Key: <code>${esc(ev.key)}</code> | Producer: <code>${esc(ev.producer)}</code> | Consumer: <code>${esc(ev.consumer)}</code> | DLQ: <code>${esc(ev.dlq)}</code></p>
+          <pre>${esc(ev.schema)}</pre>
+        </div>`).join("");
+
+      $("#tableCards").innerHTML = D.tables.map((t, i) => `
+        <div class="card" id="tbl-${i}">
+          <b>🗄️ <code>${esc(t.name)}</code></b>
+          <p style="color:var(--muted);font-size:.86rem">${esc(t.purpose)}</p>
+          <div>${t.columns.map(c => `<span class="pill">${esc(c)}</span>`).join("")}</div>
+        </div>`).join("");
+
+      $("#errorTable").innerHTML = `<thead><tr><th>Error Code</th><th>HTTP</th><th>English Message</th><th>Remediation Hint</th></tr></thead><tbody>` +
+        D.errors.map((er, i) => `<tr id="err-${i}"><td><code>${esc(er.code)}</code></td><td>${esc(er.status)}</td><td>${esc(er.en)}</td><td style="color:var(--muted)">${esc(er.hint)}</td></tr>`).join("") + `</tbody>`;
+
+      $("#configTable").innerHTML = `<thead><tr><th>Property / Script</th><th>Default / Command</th><th>Purpose</th></tr></thead><tbody>` +
+        D.configs.map((cfg, i) => `<tr id="cfg-${i}"><td><code>${esc(cfg.key)}</code></td><td><code>${esc(cfg.defaultVal)}</code></td><td>${esc(cfg.desc)}</td></tr>`).join("") + `</tbody>`;
+
+      $("#perfGrid").innerHTML = D.performance.summary.map(p => `
+        <div class="card"><div style="color:var(--muted);font-size:.82rem">${esc(p.metric)}</div>
+        <div style="font-size:1.3rem;font-weight:700">${esc(p.value)}</div>
+        <div style="color:var(--muted);font-size:.81rem">Target: ${esc(p.target)} • ${esc(p.status)}</div></div>`).join("");
+
+      document.addEventListener("click", e => {
+        const b = e.target.closest("[data-copy]"); if (!b) return;
+        navigator.clipboard?.writeText(b.getAttribute("data-copy"));
+        const old = b.textContent; b.textContent = "Copied!"; setTimeout(() => b.textContent = old, 1200);
+      });
+
+      $("#themeToggle").onclick = () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+      };
+
+      // Animated Topology
+      let activeFlow = "all";
+      const flowNames = { all: "All Flows", read: "Read Path", write: "Write + Outbox", async: "Async Kafka", control: "Discovery & Config" };
+      $("#flowFilters").innerHTML = D.architecture.flows.map(f =>
+        `<button class="btn ${f === 'all' ? 'active' : ''}" data-flow="${f}">${flowNames[f] || f}</button>`).join("");
+      $("#flowFilters").onclick = e => {
+        const btn = e.target.closest("[data-flow]"); if (!btn) return;
+        activeFlow = btn.dataset.flow;
+        document.querySelectorAll("#flowFilters .btn").forEach(b => b.classList.toggle("active", b === btn));
+        renderTopology();
+      };
+
+      let topoAnimId = null;
+      function renderTopology() {
+        if (topoAnimId) cancelAnimationFrame(topoAnimId);
+        const svg = $("#topoSvg");
+        const nodes = Object.fromEntries(D.architecture.nodes.map(n => [n.id, n]));
+        const visibleEdges = D.architecture.edges.filter(ed => activeFlow === "all" || ed.flow === activeFlow);
+
+        let pathsHtml = "", labelsHtml = "";
+        visibleEdges.forEach((ed, idx) => {
+          const a = nodes[ed.from], b = nodes[ed.to];
+          const x1 = a.x + a.w / 2, y1 = a.y + a.h / 2, x2 = b.x + b.w / 2, y2 = b.y + b.h / 2;
+          const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2 - (idx % 2 === 0 ? 18 : -18);
+          pathsHtml += `<path id="edge-${idx}" d="M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}" fill="none" stroke="${ed.color}" stroke-opacity="0.48" stroke-width="2.3" class="flow-line"/>`;
+          pathsHtml += `<circle id="pkt-${idx}" r="5" fill="${ed.color}" style="filter:drop-shadow(0 0 6px ${ed.color})"></circle>`;
+          labelsHtml += `<text x="${cx}" y="${cy - 5}" fill="#cbd5e1" font-size="10.5" text-anchor="middle">${esc(ed.label)}</text>`;
+        });
+
+        const nodesHtml = D.architecture.nodes.map(n => `
+          <g class="node-box" data-node="${esc(n.id)}" transform="translate(${n.x},${n.y})">
+            <rect width="${n.w}" height="${n.h}" rx="12" fill="${n.color}" stroke="#64748b" stroke-width="1.5"/>
+            <text x="${n.w / 2}" y="27" fill="#fff" font-size="12.5" font-weight="700" text-anchor="middle">${esc(n.label)}</text>
+            <text x="${n.w / 2}" y="45" fill="#e2e8f0" font-size="10.5" text-anchor="middle">${esc(n.sub)}</text>
+          </g>`).join("");
+
+        svg.innerHTML = pathsHtml + labelsHtml + nodesHtml;
+        svg.querySelectorAll("[data-node]").forEach(g => {
+          g.onclick = () => {
+            const n = nodes[g.dataset.node];
+            svg.querySelectorAll("[data-node]").forEach(x => x.classList.remove("node-active"));
+            g.classList.add("node-active");
+            const respList = (n.responsibilities || []).map(r => `<li style="margin:4px 0">${esc(r)}</li>`).join("");
+            $("#nodeInspector").innerHTML = `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+                <div>
+                  <span style="font-size:1.08rem;font-weight:700">${esc(n.label)}</span>
+                  <span class="pill" style="margin-left:8px;background:rgba(56,189,248,0.14);color:var(--accent);border-color:rgba(56,189,248,0.4)">${esc(n.role || n.sub)}</span>
+                </div>
+                <span class="pill get">✅ ${esc(n.businessValue || "Production Core Component")}</span>
+              </div>
+              <p style="margin:0 0 12px;color:var(--text)">${esc(n.desc)}</p>
+              <div class="grid grid-2">
+                <div style="background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:10px;padding:12px">
+                  <div style="font-size:.82rem;font-weight:700;color:var(--accent);margin-bottom:6px">WHAT THIS COMPONENT DOES</div>
+                  <ul style="margin:0;padding-left:18px;color:var(--muted);font-size:.87rem">${respList}</ul>
+                </div>
+                <div style="background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:.87rem">
+                  <div style="font-size:.82rem;font-weight:700;color:var(--accent);margin-bottom:8px">ECOSYSTEM INTERACTIONS</div>
+                  <div style="margin-bottom:8px"><b>Receives From:</b> <span style="color:var(--muted)">${esc(n.receivesFrom || "Upstream callers")}</span></div>
+                  <div style="margin-bottom:8px"><b>Delivers To:</b> <span style="color:var(--muted)">${esc(n.deliversTo || "Downstream services")}</span></div>
+                  <div><b>Business Impact:</b> <span style="color:#4ade80">${esc(n.businessValue || "")}</span></div>
+                </div>
+              </div>`;
+          };
+        });
+        const firstNode = svg.querySelector('[data-node="gateway"]') || svg.querySelector('[data-node]');
+        if (firstNode) firstNode.onclick();
+
+        const start = performance.now();
+        function tick(now) {
+          const t = (now - start) / 6500;
+          visibleEdges.forEach((_, idx) => {
+            const p = svg.querySelector(`#edge-${idx}`), c = svg.querySelector(`#pkt-${idx}`);
+            if (!p || !c) return;
+            const pt = p.getPointAtLength(((t + idx * 0.19) % 1) * p.getTotalLength());
+            c.setAttribute("cx", pt.x); c.setAttribute("cy", pt.y);
+          });
+          topoAnimId = requestAnimationFrame(tick);
+        }
+        topoAnimId = requestAnimationFrame(tick);
+      }
+      renderTopology();
+
+      // Animated Sequence Movie Player (Gentle Shooting-Star Glide + Processing at Each Leg + Continuous Loop)
+      let curSeqIdx = 0, curStep = -1, isSeqPlaying = false, seqLoop = true, seqStepTimer = null, seqAnimId = null;
+      $("#seqScenarios").innerHTML = D.sequences.map((s, i) =>
+        `<button class="btn ${i === 0 ? 'active' : ''}" data-seq="${i}">${esc(s.name)}</button>`).join("");
+      $("#seqScenarios").onclick = e => {
+        const b = e.target.closest("[data-seq]"); if (!b) return;
+        curSeqIdx = Number(b.dataset.seq); curStep = -1; stopSeq();
+        document.querySelectorAll("#seqScenarios .btn").forEach(x => x.classList.toggle("active", x === b));
+        renderSequence();
+      };
+
+      function getSpeedTiming() {
+        const parts = String($("#seqSpeed").value || "4500,2000").split(",").map(Number);
+        return { glideMs: parts[0] || 4500, processMs: parts[1] || 2000 };
+      }
+
+      function getStepKind(st) {
+        // Strict direction rule: moving backward is always Response (RES); moving forward is Request (REQ) or Async Event (EVT)
+        if (st.to < st.from) return "RES";
+        if (st.kind === "EVT") return "EVT";
+        const txt = `${st.label} ${st.file} ${st.story}`.toLowerCase();
+        if (txt.includes("kafka") || txt.includes("stream")) return "EVT";
+        return "REQ";
+      }
+
+      const LEG_PALETTES = {
+        REQ: [
+          { main: "#38bdf8", dark: "#075985", tag: "REQ" },
+          { main: "#818cf8", dark: "#312e81", tag: "REQ" },
+          { main: "#f59e0b", dark: "#78350f", tag: "REQ" },
+          { main: "#2dd4bf", dark: "#134e4a", tag: "REQ" },
+          { main: "#fb7185", dark: "#881337", tag: "REQ" },
+          { main: "#fb923c", dark: "#7c2d12", tag: "REQ" }
+        ],
+        RES: [
+          { main: "#10b981", dark: "#065f46", tag: "RES" },
+          { main: "#4ade80", dark: "#14532d", tag: "RES" },
+          { main: "#22d3ee", dark: "#164e63", tag: "RES" },
+          { main: "#a3e635", dark: "#365314", tag: "RES" }
+        ],
+        EVT: [
+          { main: "#a855f7", dark: "#581c87", tag: "EVT" },
+          { main: "#e879f9", dark: "#701a75", tag: "EVT" },
+          { main: "#c084fc", dark: "#4c1d95", tag: "EVT" }
+        ]
+      };
+
+      function getPalette(kind, stepIdx = 0) {
+        const list = LEG_PALETTES[kind] || LEG_PALETTES.REQ;
+        return list[Math.max(0, stepIdx) % list.length];
+      }
+
+      function getTravelerShape(iconType, kind, stepIdx = 0) {
+        const palette = getPalette(kind, stepIdx);
+        const wake = `
+          <g id="travelerWake">
+            <polygon points="-28,-1.5 -13,-4.5 -13,4.5 -28,1.5" fill="${palette.main}" opacity="0.32"/>
+            <line x1="-24" y1="0" x2="-14" y2="0" stroke="${palette.main}" stroke-width="1.2" stroke-linecap="round" opacity="0.72"/>
+          </g>`;
+
+        if (iconType === "packet") {
+          return `${wake}
+            <g id="travelerBody">
+              <polygon points="0,-7 8,0 0,7 -8,0" fill="${palette.dark}" stroke="${palette.main}" stroke-width="1.4"/>
+              <circle cx="0" cy="0" r="2.2" fill="#f8fafc"/>
+            </g>`;
+        }
+        if (iconType === "envelope") {
+          return `${wake}
+            <g id="travelerBody">
+              <rect x="-11" y="-6.5" width="22" height="13" rx="3" fill="${palette.dark}" stroke="${palette.main}" stroke-width="1.3"/>
+              <path d="M -10,-5 L 0,1 L 10,-5" fill="none" stroke="#e0f2fe" stroke-width="1.1" stroke-linecap="round"/>
+              <text x="0" y="5" fill="${palette.main}" font-size="4.6" font-weight="800" text-anchor="middle">${palette.tag}</text>
+            </g>`;
+        }
+        // Default: Tiny sleek Request/Response Micro-Pill (26x12px, color changes per leg)
+        return `${wake}
+          <g id="travelerBody">
+            <rect x="-13" y="-6" width="26" height="12" rx="6" fill="${palette.dark}" stroke="${palette.main}" stroke-width="1.45"/>
+            <circle cx="-8.5" cy="0" r="2" fill="${palette.main}"/>
+            <text x="3.5" y="2.2" fill="#f8fafc" font-size="6.4" font-weight="800" text-anchor="middle">${palette.tag}</text>
+          </g>`;
+      }
+
+      function renderSequence() {
+        const seq = D.sequences[curSeqIdx], svg = $("#seqSvg");
+        const cols = seq.participants.length, w = 920, pad = 70;
+        const stepX = (w - pad * 2) / Math.max(1, cols - 1);
+        const xs = seq.participants.map((_, i) => pad + i * stepX);
+        const rowH = 46, topY = 58, h = Math.max(300, topY + (seq.steps.length + 1) * rowH + 28);
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+
+        const logoPal = curStep >= 0 ? getPalette(getStepKind(seq.steps[curStep]), curStep) : getPalette("REQ", 0);
+
+        let html = seq.participants.map((p, i) => {
+          const active = curStep >= 0 && (seq.steps[curStep].from === i || seq.steps[curStep].to === i);
+          const isTarget = curStep >= 0 && seq.steps[curStep].to === i;
+          return `
+            <line x1="${xs[i]}" y1="46" x2="${xs[i]}" y2="${h - 14}" stroke="${active ? '#38bdf8' : '#334155'}" stroke-width="${active ? 2.4 : 1.4}" stroke-dasharray="5 5"/>
+            <rect x="${xs[i] - 58}" y="10" width="116" height="34" rx="8" fill="${isTarget ? '#0369a1' : active ? '#0284c7' : '#1e293b'}" stroke="${active ? '#38bdf8' : '#475569'}" stroke-width="${active ? 2 : 1.2}"/>
+            <text x="${xs[i]}" y="31" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">${esc(p)}</text>`;
+        }).join("");
+
+        seq.steps.forEach((st, idx) => {
+          const y = topY + (idx + 1) * rowH, x1 = xs[st.from], x2 = xs[st.to];
+          const done = idx <= curStep, isCur = idx === curStep;
+          const k = getStepKind(st);
+          const color = isCur ? "#38bdf8" : done ? (k === "RES" ? "#10b981" : "#22c55e") : "#475569";
+
+          // Draw unbroken vertical lifeline connector from previous step end to this step start!
+          if (idx > 0 && idx <= curStep) {
+            const prev = seq.steps[idx - 1];
+            const prevX = xs[prev.to], prevY = topY + idx * rowH;
+            html += `<line x1="${prevX}" y1="${prevY}" x2="${prevX}" y2="${y}" stroke="#38bdf8" stroke-width="${isCur ? 2.8 : 1.8}" opacity="${isCur ? 0.9 : 0.45}"/>`;
+            if (prevX !== x1) {
+              html += `<line x1="${prevX}" y1="${y}" x2="${x1}" y2="${y}" stroke="#a855f7" stroke-width="2" stroke-dasharray="4 4" opacity="0.75"/>`;
+            }
+          }
+
+          html += `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${color}" stroke-width="${isCur ? 3.2 : 1.7}" stroke-dasharray="${k === 'RES' ? '7 4' : isCur ? '6 4' : 'none'}" opacity="${done ? 1 : 0.35}"/>`;
+          const dir = x2 >= x1 ? -8 : 8;
+          html += `<polygon points="${x2},${y} ${x2 + dir},${y - 5} ${x2 + dir},${y + 5}" fill="${color}" opacity="${done ? 1 : 0.4}"/>`;
+          html += `<text x="${(x1 + x2) / 2}" y="${y - 12}" fill="${isCur ? '#f8fafc' : '#94a3b8'}" font-size="11" font-weight="${isCur ? 700 : 400}" text-anchor="middle">${idx + 1}. ${esc(st.label)}</text>`;
+          if (isCur) {
+            html += `
+              <g id="legProcessor" transform="translate(${x2}, ${y})" style="display:none">
+                <circle r="11" fill="none" stroke="#22c55e" stroke-width="1.6" stroke-dasharray="4 3">
+                  <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="2.2s" repeatCount="indefinite"/>
+                </circle>
+                <circle r="5" fill="#22c55e" opacity="0.3">
+                  <animate attributeName="r" values="4;10;4" dur="1.5s" repeatCount="indefinite"/>
+                </circle>
+                <rect x="-34" y="10" width="68" height="14" rx="7" fill="#064e3b" stroke="#22c55e" stroke-width="0.9"/>
+                <text x="0" y="19.5" fill="#bbf7d0" font-size="8.2" font-weight="700" text-anchor="middle">Processing...</text>
+              </g>`;
+          }
+        });
+
+        const stepKind = curStep >= 0 ? getStepKind(seq.steps[curStep]) : "REQ";
+        html += `<g id="seqTraveler" style="display:none;cursor:pointer;filter:drop-shadow(0 0 8px ${logoPal.main})"><title>Click to inspect actual request/response payload</title><circle r="19" fill="transparent"/>${getTravelerShape($("#seqIcon").value, stepKind, Math.max(0, curStep))}</g>`;
+
+        svg.innerHTML = html;
+        hideLogoPopover();
+        $("#seqCounter").textContent = `Step ${Math.max(0, curStep + 1)} / ${seq.steps.length}`;
+
+        const travelerEl = $("#seqTraveler");
+        if (travelerEl) {
+          travelerEl.onclick = e => {
+            e.stopPropagation();
+            if (curStep < 0) return;
+            if (isSeqPlaying) {
+              if (seqAnimId) { cancelAnimationFrame(seqAnimId); seqAnimId = null; }
+              stopSeq();
+            }
+            showLogoPopover(seq, curStep);
+          };
+        }
+
+        if (curStep >= 0) {
+          const st = seq.steps[curStep];
+          $("#seqStory").innerHTML = `<b>Step ${curStep + 1}: ${esc(st.label)}</b><p style="margin:6px 0">${esc(st.story)}</p><div style="font-size:.82rem;color:var(--accent)">Capability Stage: <b>${esc(st.file)}</b></div>`;
+          $("#seqPayload").textContent = st.payload;
+
+          const y = topY + (curStep + 1) * rowH;
+          const x1 = xs[st.from], x2 = xs[st.to];
+          const prev = curStep > 0 ? seq.steps[curStep - 1] : null;
+          const prevX = prev ? xs[prev.to] : x1;
+          const prevY = prev ? topY + curStep * rowH : y;
+          lastLogoPos = { cx: x1, cy: y, w, h };
+          animateSeq2D(prevX, prevY, x1, x2, y, stepKind, w, h);
+        } else {
+          $("#seqStatus").textContent = "📨 Ready";
+          $("#seqStory").innerHTML = `Press <b>▶ Play Movie</b> to watch the request travel forward, process at each leg, return responses backward, and descend vertically along every lifeline continuously. Click the moving badge anytime to inspect its payload!`;
+          $("#seqPayload").textContent = "{}";
+        }
+      }
+
+      let lastLogoPos = { cx: 0, cy: 0, w: 920, h: 340 };
+      function hideLogoPopover() {
+        const pop = $("#seqLogoPopover");
+        if (pop) pop.classList.remove("open");
+      }
+
+      function showLogoPopover(seq, stepIdx) {
+        const pop = $("#seqLogoPopover"); if (!pop) return;
+        const st = seq.steps[stepIdx];
+        const kind = getStepKind(st);
+        const pal = getPalette(kind, stepIdx);
+        const fromName = seq.participants[st.from], toName = seq.participants[st.to];
+        const pctX = Math.min(78, Math.max(22, (lastLogoPos.cx / Math.max(1, lastLogoPos.w)) * 100));
+        const pctY = (lastLogoPos.cy / Math.max(1, lastLogoPos.h)) * 100;
+        const above = pctY > 52;
+
+        pop.style.left = `${pctX}%`;
+        pop.style.top = `${pctY}%`;
+        pop.style.transform = above ? "translate(-50%, calc(-100% - 16px))" : "translate(-50%, 16px)";
+        pop.style.borderColor = pal.main;
+        pop.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+            <span class="pill" style="background:${pal.dark};color:${pal.main};border-color:${pal.main};margin:0">${pal.tag} • ${esc(fromName)} ➔ ${esc(toName)}</span>
+            <div style="display:flex;gap:6px">
+              <button class="btn primary" id="popResumeBtn" style="padding:3px 8px;font-size:.75rem">▶ Resume</button>
+              <button class="btn" id="popCloseBtn" style="padding:3px 8px;font-size:.75rem">✕</button>
+            </div>
+          </div>
+          <div style="font-size:.86rem;font-weight:700">${stepIdx + 1}. ${esc(st.label)}</div>
+          <div style="font-size:.77rem;color:var(--muted);margin-top:2px">Stage: <b>${esc(st.file)}</b></div>
+          <pre>${esc(st.payload)}</pre>`;
+        pop.classList.add("open");
+
+        $("#popCloseBtn").onclick = ev => { ev.stopPropagation(); hideLogoPopover(); };
+        $("#popResumeBtn").onclick = ev => {
+          ev.stopPropagation();
+          hideLogoPopover();
+          if (!isSeqPlaying) $("#seqPlayBtn").click();
+        };
+      }
+
+      function easeInOutSine(p) {
+        return -(Math.cos(Math.PI * p) - 1) / 2;
+      }
+
+      function animateSeq2D(prevX, prevY, x1, x2, y, stepKind, viewW, viewH) {
+        if (seqAnimId) cancelAnimationFrame(seqAnimId);
+        const traveler = $("#seqTraveler"); if (!traveler) return;
+        const wake = $("#travelerWake");
+        const { glideMs } = getSpeedTiming();
+
+        // Build continuous 2D polyline segments: vertical down -> optional handoff -> horizontal request/response
+        const rawSegs = [];
+        if (prevY !== y) rawSegs.push({ xA: prevX, yA: prevY, xB: prevX, yB: y, mode: "DOWN" });
+        if (prevX !== x1) rawSegs.push({ xA: prevX, yA: y, xB: x1, yB: y, mode: "HANDOFF" });
+        rawSegs.push({ xA: x1, yA: y, xB: x2, yB: y, mode: stepKind });
+
+        const totalDist = rawSegs.reduce((acc, s) => acc + Math.hypot(s.xB - s.xA, s.yB - s.yA), 0) || 1;
+        let acc = 0;
+        const segs = rawSegs.map(s => {
+          const d = Math.hypot(s.xB - s.xA, s.yB - s.yA);
+          const tStart = acc / totalDist;
+          acc += d;
+          const tEnd = acc / totalDist;
+          return { ...s, tStart, tEnd };
+        });
+
+        traveler.style.display = "block";
+        const t0 = performance.now();
+
+        function step(now) {
+          const raw = Math.min(1, (now - t0) / glideMs);
+          const p = easeInOutSine(raw);
+          const seg = segs.find(s => p <= s.tEnd) || segs[segs.length - 1];
+          const localT = seg.tEnd === seg.tStart ? 1 : Math.min(1, Math.max(0, (p - seg.tStart) / (seg.tEnd - seg.tStart)));
+          const cx = seg.xA + (seg.xB - seg.xA) * localT;
+          const cy = seg.yA + (seg.yB - seg.yA) * localT;
+          lastLogoPos = { cx, cy, w: viewW, h: viewH };
+
+          traveler.setAttribute("transform", `translate(${cx}, ${cy})`);
+          if (wake) {
+            if (seg.mode === "DOWN") {
+              wake.setAttribute("transform", "rotate(90)");
+              $("#seqStatus").textContent = "⬇️ Moving down lifeline...";
+            } else {
+              const dir = seg.xB >= seg.xA ? 1 : -1;
+              wake.setAttribute("transform", `scale(${dir}, 1)`);
+              $("#seqStatus").textContent = seg.mode === "RES" ? "📤 Returning response..."
+                : seg.mode === "EVT" ? "📨 Streaming event..."
+                  : seg.mode === "HANDOFF" ? "🔄 Routing to next service..."
+                    : "📨 Carrying user request...";
+            }
+          }
+
+          if (raw < 1) {
+            seqAnimId = requestAnimationFrame(step);
+          } else {
+            if (wake) wake.setAttribute("transform", "scale(0, 0)");
+            const proc = $("#legProcessor");
+            if (proc) proc.style.display = "block";
+            $("#seqStatus").textContent = isSeqPlaying ? "⚙️ Processing at leg..." : "⚙️ Processed at leg";
+          }
+        }
+        seqAnimId = requestAnimationFrame(step);
+      }
+
+      function stopSeq() {
+        isSeqPlaying = false;
+        if (seqStepTimer) { clearTimeout(seqStepTimer); seqStepTimer = null; }
+        $("#seqPlayBtn").textContent = "▶ Play Movie";
+        if (curStep >= 0) $("#seqStatus").textContent = "⏸ Paused";
+      }
+
+      function scheduleNextStep() {
+        if (!isSeqPlaying) return;
+        const { glideMs, processMs } = getSpeedTiming();
+        seqStepTimer = setTimeout(() => {
+          if (!isSeqPlaying) return;
+          const seq = D.sequences[curSeqIdx];
+          if (curStep < seq.steps.length - 1) {
+            curStep++;
+            renderSequence();
+            scheduleNextStep();
+          } else if (seqLoop) {
+            curStep = 0;
+            renderSequence();
+            scheduleNextStep();
+          } else {
+            stopSeq();
+          }
+        }, glideMs + processMs);
+      }
+
+      function nextSeqStep() {
+        const seq = D.sequences[curSeqIdx];
+        if (curStep < seq.steps.length - 1) { curStep++; renderSequence(); }
+        else if (seqLoop) { curStep = 0; renderSequence(); }
+      }
+
+      $("#seqPlayBtn").onclick = () => {
+        if (isSeqPlaying) { stopSeq(); return; }
+        isSeqPlaying = true;
+        $("#seqPlayBtn").textContent = "⏸ Pause";
+        if (curStep < 0 || curStep >= D.sequences[curSeqIdx].steps.length - 1) curStep = 0;
+        else curStep++;
+        renderSequence();
+        scheduleNextStep();
+      };
+      $("#seqIcon").onchange = () => renderSequence();
+      $("#seqSpeed").onchange = () => { if (isSeqPlaying) { clearTimeout(seqStepTimer); scheduleNextStep(); } };
+      $("#seqLoopBtn").onclick = () => {
+        seqLoop = !seqLoop;
+        $("#seqLoopBtn").classList.toggle("active", seqLoop);
+        $("#seqLoopBtn").textContent = seqLoop ? "🔁 Loop: ON" : "🔁 Loop: OFF";
+      };
+      $("#seqNextBtn").onclick = () => { stopSeq(); nextSeqStep(); };
+      $("#seqPrevBtn").onclick = () => { stopSeq(); if (curStep > 0) { curStep--; renderSequence(); } };
+      $("#seqResetBtn").onclick = () => { stopSeq(); curStep = -1; renderSequence(); };
+      renderSequence();
+
+      // Animated DFD
+      (function renderDfd() {
+        const svg = $("#dfdSvg"), stages = D.dataFlows;
+        const w = 920, boxW = 148, gap = (w - stages.length * boxW) / (stages.length + 1);
+        let html = "";
+        stages.forEach((st, i) => {
+          const x = gap + i * (boxW + gap), y = 44;
+          if (i < stages.length - 1) {
+            const nx = gap + (i + 1) * (boxW + gap);
+            html += `<path id="dfd-e-${i}" d="M ${x + boxW} ${y + 38} L ${nx} ${y + 38}" stroke="#38bdf8" stroke-width="2.5" class="flow-line"/>`;
+            html += `<circle id="dfd-p-${i}" r="5" fill="#22c55e" style="filter:drop-shadow(0 0 6px #22c55e)"></circle>`;
+          }
+          html += `<g class="node-box" data-dfd="${i}" transform="translate(${x},${y})">
+            <rect width="${boxW}" height="76" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="${boxW / 2}" y="25" fill="#38bdf8" font-size="11" font-weight="700" text-anchor="middle">${esc(st.stage)}</text>
+            <text x="${boxW / 2}" y="45" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">${esc(st.title)}</text>
+            <text x="${boxW / 2}" y="62" fill="#94a3b8" font-size="9.8" text-anchor="middle">${esc(st.file)}</text>
+          </g>`;
+        });
+        svg.innerHTML = html;
+        svg.querySelectorAll("[data-dfd]").forEach(g => {
+          g.onclick = () => {
+            const st = stages[Number(g.dataset.dfd)];
+            $("#dfdInspector").innerHTML = `<b>${esc(st.stage)}: ${esc(st.title)}</b> — <span style="color:var(--accent)">${esc(st.file)}</span><br/><div style="margin-top:6px"><b>Input State:</b> <code>${esc(st.before)}</code> ➔ <b>Delivered Output:</b> <code>${esc(st.after)}</code></div>`;
+          };
+        });
+        const firstDfd = svg.querySelector('[data-dfd="0"]');
+        if (firstDfd) firstDfd.onclick();
+        const t0 = performance.now();
+        function tick(now) {
+          const t = (now - t0) / 4200;
+          for (let i = 0; i < stages.length - 1; i++) {
+            const p = svg.querySelector(`#dfd-p-${i}`), e = svg.querySelector(`#dfd-e-${i}`);
+            if (!p || !e) continue;
+            const pt = e.getPointAtLength(((t + i * 0.2) % 1) * e.getTotalLength());
+            p.setAttribute("cx", pt.x); p.setAttribute("cy", pt.y);
+          }
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      })();
+
+      // Global Top Search
+      const searchIndex = [
+        ...sections.map(s => ({ cat: "Section", title: s.label, sub: "Jump to section", target: s.id })),
+        ...D.architecture.nodes.map(n => ({ cat: "Component", title: n.label, sub: `${n.role || n.sub} • ${n.businessValue || ""}`, target: "block-diagram" })),
+        ...D.endpoints.map((e, i) => ({ cat: "Endpoint", title: `${e.method} ${e.path}`, sub: `${e.summary} (${e.file})`, target: `api-${i}` })),
+        ...D.events.map((ev, i) => ({ cat: "Kafka Topic", title: ev.topic, sub: `${ev.producer} → ${ev.consumer}`, target: `evt-${i}` })),
+        ...D.tables.map((t, i) => ({ cat: "MySQL Table", title: t.name, sub: t.columns.join(", "), target: `tbl-${i}` })),
+        ...D.errors.map((er, i) => ({ cat: "Error Code", title: `${er.code} (${er.status})`, sub: er.en, target: `err-${i}` })),
+        ...D.configs.map((c, i) => ({ cat: "Config / Script", title: c.key, sub: `${c.defaultVal} — ${c.desc}`, target: `cfg-${i}` }))
+      ];
+
+      const input = $("#globalSearch"), box = $("#searchResults");
+      function runSearch(q) {
+        const term = q.trim().toLowerCase();
+        if (!term) { box.classList.remove("open"); return; }
+        const hits = searchIndex.filter(x => (x.title + " " + x.sub + " " + x.cat).toLowerCase().includes(term)).slice(0, 15);
+        box.innerHTML = hits.length
+          ? hits.map(h => `<div class="search-item" data-target="${esc(h.target)}"><div><b>${esc(h.title)}</b><div style="font-size:.78rem;color:var(--muted)">${esc(h.sub)}</div></div><span class="search-cat">${esc(h.cat)}</span></div>`).join("")
+          : `<div class="search-item"><span style="color:var(--muted)">No matching service artifact found for "${esc(q)}"</span></div>`;
+        box.classList.add("open");
+      }
+      input.addEventListener("input", () => runSearch(input.value));
+      box.addEventListener("click", e => {
+        const item = e.target.closest("[data-target]"); if (!item) return;
+        const el = document.getElementById(item.dataset.target);
+        box.classList.remove("open");
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.classList.remove("flash-highlight"); void el.offsetWidth; el.classList.add("flash-highlight");
+        }
+      });
+      document.addEventListener("keydown", e => {
+        if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") || (e.key === "/" && document.activeElement !== input)) {
+          e.preventDefault(); input.focus(); input.select();
+        } else if (e.key === "Escape") { box.classList.remove("open"); hideLogoPopover(); }
+      });
+      document.addEventListener("click", e => {
+        if (!e.target.closest(".search-wrap")) box.classList.remove("open");
+        if (!e.target.closest("#seqLogoPopover") && !e.target.closest("#seqTraveler")) hideLogoPopover();
+      });
+    })();
+  </script>
+</body>
+
+</html>

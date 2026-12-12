@@ -1,85 +1,72 @@
-# 📖 Currency Exchange Service Guide
+# 📖 Currency Exchange Service Guide — Official Rate Authority
+
+> 🎬 **Interactive Visual Presentation**: **[Open Interactive Architecture Portal](../../docs/ARCHITECTURE_PORTAL.html)**
 
 <div align="center">
 
-# 💱 currency-exchange-service
-### Enterprise-Grade Financial Valuation Authority
+# 💱 Currency Exchange Service (`:8000`)
+### Authoritative Exchange Rate Master & Multi-Language Customer Care Engine
 
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.5-brightgreen.svg)
-![Java](https://img.shields.io/badge/Java-21%20LTS-orange.svg)
-![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2023.0.x-blue.svg)
-![Apache Kafka](https://img.shields.io/badge/Kafka-3.7-black.svg)
-![MySQL](https://img.shields.io/badge/MySQL-8.0-orange.svg)
-![Build](https://img.shields.io/badge/Tests-100%25%20Passing-success.svg)
+![Role](https://img.shields.io/badge/Role-Rate%20Authority-orange.svg)
+![Precision](https://img.shields.io/badge/Precision-Financial%20Decimal-blue.svg)
+![Localization](https://img.shields.io/badge/Languages-en%20%7C%20hi%20%7C%20mr-green.svg)
 
 </div>
 
 ---
 
-## 1. Core Domain Features
-* **Financial Precision Arithmetic**: Calculations use `BigDecimal` to prevent floating-point inaccuracies.
-* **Centralized Parent POM / BOM**: Inherits dependencies from `corporate-microservice-parent`. Child `pom.xml` declares **zero dependency versions**.
-* **Asynchronous Rate Event Streaming**: Broadcasts `RateUpdatedEvent` to Kafka topic `currency.rates.stream` upon rate updates.
-* **Database-Driven Multi-Lingual Error Catalog**: Dynamic message interpolation for English (`en`), Hindi (`hi`), and Marathi (`mr`).
+## 1. Executive Role & Business Capabilities
+
+| Capability | What It Does | Business Impact |
+| :--- | :--- | :--- |
+| **Authoritative Rate Master** | Stores and serves official ISO 4217 currency pair conversion multiples with decimal precision | Guarantees consistent financial rates across all customer channels |
+| **Real-Time Rate Broadcasting** | Emits live rate-change notifications (`currency.rates.stream`) whenever rates are created or updated | Keeps conversion services synchronized automatically in real time |
+| **Multi-Language Customer Care** | Resolves database-managed guidance in English (`en`), Hindi (`hi`), and Marathi (`mr`) via `Accept-Language` | Delivers polite, regional customer support updatable without code releases |
+| **Centralized Platform Governance** | Inherits standardized enterprise dependencies and security baselines with zero version drift | Enables single-point vulnerability remediation across services |
 
 ---
 
-## 2. System Architecture & Flows
+## 2. Rate Lookup & Localization Flow
 
-### Low-Level Design (LLD) Sequence Diagram
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Client as 📱 Client / Gateway
-    participant Filter as 🔍 Locale & MDC Filter
-    participant Controller as 🎮 CurrencyExchangeController
-    participant Service as ⚙️ CurrencyExchangeService
-    participant Repo as 🗄️ CurrencyRateRepository
-    participant Kafka as 📨 Kafka Rate Stream
+    actor Customer as Customer Channel
+    participant Locale as Language Context Detector
+    participant RateAPI as Rate Authority API
+    participant RateMaster as Official Rate Engine
+    participant RateStore as Financial Rate Store
+    participant EventStream as Enterprise Rate Stream
 
-    Client->>Filter: GET /api/v1/currency-exchange/USD/INR [Accept-Language: mr]
-    Filter->>Filter: Set LocaleContext(mr) & MDC(correlationId)
-    Filter->>Controller: Forward Request
-    Controller->>Service: getExchangeRate(USD, INR)
-    Service->>Repo: findByFromCurrencyAndToCurrency(USD, INR)
-    Repo-->>Service: CurrencyRateTable Entity
-    Service-->>Controller: CurrencyExchangeResponseDto
-    Controller-->>Client: 200 OK JSON (with Environment Port)
+    Customer->>Locale: Request Rate (USD/INR) [Accept-Language: mr]
+    Locale->>RateAPI: Attach Customer Locale & Tracking ID
+    RateAPI->>RateMaster: Lookup Official Pair (USD -> INR)
+    RateMaster->>RateStore: Read Active Conversion Multiple
+    RateStore-->>RateMaster: Official Rate Record
+    RateMaster-->>RateAPI: Standardized Rate Summary
+    RateAPI-->>Customer: 200 OK JSON (With Tracking ID)
+    Note over RateMaster,EventStream: On Rate Updates -> Broadcasts Live Update to Event Stream
 ```
 
 ---
 
-## 3. Centralized BOM Inheritance
-```xml
-<parent>
-    <groupId>com.amsidh.platform</groupId>
-    <artifactId>corporate-microservice-parent</artifactId>
-    <version>2026.1.0</version>
-    <relativePath>../pom.xml</relativePath>
-</parent>
-```
-Zero `<version>` tags declared in `pom.xml`. Updating the central POM automatically patches all 100+ services.
+## 3. Business API Reference
 
----
+### 3.1 Retrieve Official Exchange Rate
+`GET /api/v1/currency-exchange/{from}/{to}`
 
-## 4. REST API Reference & Interactive cURL Samples
-
-### Endpoint: `GET /api/v1/currency-exchange/{from}/{to}`
-
-#### Request Headers
-| Header | Required | Description | Example |
+| Header | Required | Purpose | Example |
 | :--- | :---: | :--- | :--- |
-| `Accept-Language` | No | Language preference (`en`, `hi`, `mr`) | `mr` |
-| `X-Correlation-Id` | No | Distributed tracing correlation ID | `c4b8e2a1-7f91-4d92-801a-96e053f3607a` |
+| `Accept-Language` | No | Customer language preference (`en`, `hi`, `mr`) | `mr` |
+| `X-Correlation-Id` | No | End-to-end transaction tracking ID | `trace-12345` |
 
-#### cURL Request
 ```bash
 curl -X GET "http://localhost:8080/api/v1/currency-exchange/USD/INR" \
   -H "Accept-Language: mr" \
   -H "X-Correlation-Id: trace-12345"
 ```
 
-#### HTTP 200 OK Response
+#### Sample Success Response (`200 OK`)
 ```json
 {
   "timestamp": "2026-11-17T08:15:30.125Z",
@@ -96,7 +83,7 @@ curl -X GET "http://localhost:8080/api/v1/currency-exchange/USD/INR" \
 }
 ```
 
-#### HTTP 404 Not Found (Localized Marathi Response)
+#### Sample Localized Error Response (`404 Not Found` — Marathi)
 ```json
 {
   "timestamp": "2026-11-17T08:15:30.125Z",
@@ -112,9 +99,9 @@ curl -X GET "http://localhost:8080/api/v1/currency-exchange/USD/INR" \
 
 ---
 
-## 5. Multi-Lingual Error Catalog Matrix
+## 4. Multi-Language Customer Care Matrix
 
 | Error Code | Status | English (`en`) | Hindi (`hi`) | Marathi (`mr`) |
 | :--- | :---: | :--- | :--- | :--- |
 | `ERR_EXCHANGE_NOT_FOUND` | 404 | Exchange rate not found for currency pair: {0} to {1} | मुद्रा जोड़ी के लिए विनिमय दर नहीं मिली: {0} से {1} | दिलेल्या चलन जोडीसाठी विनिमय दर सापडला नाही: {0} ते {1} |
-| `ERR_INVALID_CURRENCY_CODE`| 400 | Invalid ISO 4217 currency code: {0} | अमान्य ISO 4217 मुद्रा कोड: {0} | अमान्य ISO 4217 चलन कोड: {0} |
+| `ERR_INVALID_CURRENCY_CODE` | 400 | Invalid ISO 4217 currency code: {0} | अमान्य ISO 4217 मुद्रा कोड: {0} | अमान्य ISO 4217 चलन कोड: {0} |

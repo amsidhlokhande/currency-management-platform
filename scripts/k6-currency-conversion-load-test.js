@@ -56,8 +56,8 @@ export const options = {
             executor: 'ramping-arrival-rate',
             startRate: Math.max(1, Math.floor(TARGET_RPS * 0.2)),
             timeUnit: '1s',
-            preAllocatedVUs: Math.min(300, Math.max(20, Math.floor(TARGET_RPS * 0.25))),
-            maxVUs: Math.max(100, TARGET_RPS),
+            preAllocatedVUs: Math.min(500, Math.max(50, Math.floor(TARGET_RPS * 0.5))),
+            maxVUs: Math.max(300, TARGET_RPS * 4),
             stages: [
                 { target: Math.max(1, Math.floor(TARGET_RPS * 0.5)), duration: STAGE_WARMUP },
                 { target: TARGET_RPS, duration: STAGE_RAMP },
@@ -126,14 +126,22 @@ export default function () {
         });
         response = http.post(`${BASE_URL}/api/v1/currency-conversion/orders`, payload, {
             headers,
-            tags: { endpoint: 'POST_conversion_order', pair: `${pair.from}_${pair.to}` },
+            tags: {
+                name: 'POST /api/v1/currency-conversion/orders',
+                endpoint: 'POST_conversion_order',
+                pair: `${pair.from}_${pair.to}`,
+            },
         });
     } else {
         response = http.get(
             `${BASE_URL}/api/v1/currency-conversion/${pair.from}/${pair.to}/${quantity}`,
             {
                 headers,
-                tags: { endpoint: 'GET_currency_conversion', pair: `${pair.from}_${pair.to}` },
+                tags: {
+                    name: 'GET /api/v1/currency-conversion/{from}/{to}/{quantity}',
+                    endpoint: 'GET_currency_conversion',
+                    pair: `${pair.from}_${pair.to}`,
+                },
             }
         );
     }

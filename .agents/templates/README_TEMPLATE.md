@@ -11,7 +11,7 @@
 
 </div>
 
-> 🎬 **Watch the System Like a Movie**: Open **[`docs/ARCHITECTURE_PORTAL.html`](docs/ARCHITECTURE_PORTAL.html)** in any browser for **top-bar global search (`Ctrl+K`)**, **moving-animation Block, Sequence & Data Flow diagrams**, and interactive step-by-step walkthroughs!
+> 🎬 **Watch the System Like a Movie**: Launch the **[Live Portal (GitHub Pages)]({GITHUB_PAGES_URL})** or open **[`docs/ARCHITECTURE_PORTAL.html`](docs/ARCHITECTURE_PORTAL.html)** locally in any browser for **top-bar global search (`Ctrl+K`)**, **moving-animation Block, Sequence & Data Flow diagrams**, and interactive step-by-step walkthroughs!
 > 📖 **Full Technical Manual**: **[`docs/SERVICE_GUIDE.md`](docs/SERVICE_GUIDE.md)** | 📜 **Project Charter**: **[`docs/PROJECT_CHARTER.md`](docs/PROJECT_CHARTER.md)**
 
 ---

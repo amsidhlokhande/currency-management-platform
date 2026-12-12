@@ -11,6 +11,7 @@
 ![Redis](https://img.shields.io/badge/Redis-7.x-red.svg?style=for-the-badge&logo=redis)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1.svg?style=for-the-badge&logo=mysql)
 ![Throughput](https://img.shields.io/badge/Throughput-1050%20RPS%20Sustained-success.svg?style=for-the-badge)
+[![Interactive Portal](https://img.shields.io/badge/Live%20Portal-GitHub%20Pages-6366f1?style=for-the-badge&logo=githubpages)](https://amsidhlokhande.github.io/currency-management-platform/ARCHITECTURE_PORTAL.html)
 
 </div>
 
@@ -32,11 +33,13 @@ The **Currency Management Platform** is an enterprise-grade, highly available fi
 
 ## 🗺️ Master Documentation Map
 
-> 🎬 **Executive Visual Presentation & Live Global Search**: Open **[docs/ARCHITECTURE_PORTAL.html](docs/ARCHITECTURE_PORTAL.html)** in any browser for **top-bar global search (`Ctrl+K`)**, **stakeholder component role cards**, and **animated 2D request-response flow walkthroughs**!
+> 🎬 **Executive Visual Presentation & Live Global Search**: Launch the **[Live Interactive Architecture Portal (GitHub Pages)](https://amsidhlokhande.github.io/currency-management-platform/ARCHITECTURE_PORTAL.html)** (or open **[docs/ARCHITECTURE_PORTAL.html](docs/ARCHITECTURE_PORTAL.html)** locally in any browser) for **top-bar global search (`Ctrl+K`)**, **stakeholder component role cards**, and **animated 2D request-response flow walkthroughs**!
+> *First-time repo activation:* Enable **Settings → Pages → Source: GitHub Actions** once on GitHub; [`.github/workflows/pages.yml`](.github/workflows/pages.yml) deploys `docs/` automatically on push.
 
 | I Want To... | Target Document | Summary |
 | :--- | :--- | :--- |
-| **Present Architecture & Animated Flows to Leadership** | **[docs/ARCHITECTURE_PORTAL.html](docs/ARCHITECTURE_PORTAL.html)** | Boardroom-ready visual portal with top search (`Ctrl+K`), component roles, and animated flow movie player. |
+| **Present Live Interactive Architecture Portal (Online)** | **[Live GitHub Pages Portal](https://amsidhlokhande.github.io/currency-management-platform/ARCHITECTURE_PORTAL.html)** | Hosted version with full animations, top search (`Ctrl+K`), component roles, and click-to-inspect flow player. |
+| **Open Interactive Architecture Portal (Offline / Local)** | **[docs/ARCHITECTURE_PORTAL.html](docs/ARCHITECTURE_PORTAL.html)** | Same zero-dependency Boardroom visual portal when cloned locally (`docs/index.html` redirects here too). |
 | **Explore Business APIs & Customer Payloads** | **[docs/API_CATALOG.md](docs/API_CATALOG.md)** | Business endpoints, copyable cURL/PowerShell tests, localized error catalog, and event contracts. |
 | **Deploy or Operate Locally, in Docker, or Kubernetes** | **[docs/OPERATIONS_RUNBOOK.md](docs/OPERATIONS_RUNBOOK.md)** | One-click launch scripts, Kubernetes cluster dashboard setup, and operational playbooks. |
 | **Open the Kubernetes Cluster Dashboard** | **[docs/OPERATIONS_RUNBOOK.md#5](docs/OPERATIONS_RUNBOOK.md#5-kubernetes-dashboard-setup--single-pane-monitoring)** | Access instructions, admin token setup, and login steps for `https://localhost:8443`. |

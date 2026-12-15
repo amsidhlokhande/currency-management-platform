@@ -4,111 +4,137 @@
 
 ### {PROJECT_TAGLINE}
 
-![Stack](https://img.shields.io/badge/Stack-{STACK_BADGE}-blue.svg)
-![Architecture](https://img.shields.io/badge/Architecture-{ARCH_BADGE}-purple.svg)
-![Tests](https://img.shields.io/badge/Tests-{TEST_BADGE}-success.svg)
+![Java](https://img.shields.io/badge/Java-21%20LTS-orange.svg)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.5-brightgreen.svg)
+![OpenAPI Scalar](https://img.shields.io/badge/API%20Docs-Scalar%20OpenAPI-6366f1.svg)
+![Tracing](https://img.shields.io/badge/Traceability-Micrometer%20%2B%20OTel-blue.svg)
+![Container](https://img.shields.io/badge/Build-Google%20Jib-0ea5e9.svg)
 ![Docs](https://img.shields.io/badge/Interactive%20Portal-Animated%20Diagrams-orange.svg)
 
 </div>
 
-> 🎬 **Watch the System Like a Movie**: Launch the **[Live Portal (GitHub Pages)]({GITHUB_PAGES_URL})** or open **[`docs/ARCHITECTURE_PORTAL.html`](docs/ARCHITECTURE_PORTAL.html)** locally in any browser for **top-bar global search (`Ctrl+K`)**, **moving-animation Block, Sequence & Data Flow diagrams**, and interactive step-by-step walkthroughs!
-> 📖 **Full Technical Manual**: **[`docs/SERVICE_GUIDE.md`](docs/SERVICE_GUIDE.md)** | 📜 **Project Charter**: **[`docs/PROJECT_CHARTER.md`](docs/PROJECT_CHARTER.md)**
+> 🎬 **Executive Visual Presentation & Live Global Search**: Open **[`docs/ARCHITECTURE_PORTAL.html`](docs/ARCHITECTURE_PORTAL.html)** in any browser for **top-bar global search (`Ctrl+K`)**, **stakeholder component role cards**, and **animated 2D Block, Sequence & Data Flow diagrams**!
+> 📖 **Full Technical Manual**: **[`docs/SERVICE_GUIDE.md`](docs/SERVICE_GUIDE.md)** | 📜 **Project Charter**: **[`docs/PROJECT_CHARTER.md`](docs/PROJECT_CHARTER.md)** | 🔎 **Scalar API UI**: `http://localhost:{PORT}/scalar`
 
 ---
 
 ## 📑 Table of Contents
 
-1. [✨ Core Features & Guarantees](#-core-features--guarantees)
-2. [🏗️ System Architecture (HLD, LLD & Data Flow)](#%EF%B8%8F-system-architecture)
-3. [📦 Dependency Governance & Project Layout](#-dependency-governance--project-layout)
-4. [🔌 REST API & Event Catalog](#-rest-api--event-catalog)
-5. [⚠️ Standardized Error Contract & Matrix](#%EF%B8%8F-standardized-error-contract--matrix)
-6. [📊 Database Schema & Migrations](#-database-schema--migrations)
-7. [⚙️ Environment Variables & Configuration](#%EF%B8%8F-environment-variables--configuration)
-8. [🚀 Getting Started (Local, Docker & K8s)](#-getting-started)
-9. [⚡ Performance & SLA Benchmarks](#-performance--sla-benchmarks)
+1. [✨ Executive Summary & Business Impact](#-executive-summary--business-impact)
+2. [🏗️ System Architecture & Visual Flows](#%EF%B8%8F-system-architecture--visual-flows)
+3. [📦 Standardized Project Structure (`com.amsidh.mvc`)](#-standardized-project-structure-comamsidhmvc)
+4. [🔌 API Reference (Scalar UI) & Error Contract](#-api-reference-scalar-ui--error-contract)
+5. [🚀 Multi-Environment Setup Guides](#-multi-environment-setup-guides)
+   - [5.1 Local Windows Setup (PowerShell & Maven)](#51-local-windows-setup-powershell--maven)
+   - [5.2 Docker Compose Setup (with Jib Build & Toggle)](#52-docker-compose-setup-with-jib-build--toggle)
+   - [5.3 Kubernetes Setup (`k8s/` + Probes + HPA)](#53-kubernetes-setup-k8s--probes--hpa)
+   - [5.4 Google Cloud (GCloud) Setup (Cloud Run / GKE)](#54-google-cloud-gcloud-setup-cloud-run--gke)
+6. [🔭 End-to-End Traceability & PII Logging](#-end-to-end-traceability--pii-logging)
+7. [⚡ Performance & SLA Benchmarks](#-performance--sla-benchmarks)
 
 ---
 
 ## ✨ Executive Summary & Business Impact
 
-> **Boardroom Standard**: Focus on **what** the platform delivers for customers, reliability, compliance, and scale—avoiding internal code/class clutter.
+> **Boardroom Standard**: Focus on **what** the microservice delivers for customers, reliability, compliance, traceability, and scale.
 
 | Capability Pillar | What It Delivers | Business & SLA Value |
 | :--- | :--- | :--- |
-| **Clean Layered Architecture (`M1`)** | Clear separation between API edge, business rules, and data storage | Faster feature delivery and safe independent scaling |
-| **Standardized Customer Error Care (`M2`)** | Uniform RFC-7807 error guidance with tracking IDs | Zero technical leaks and faster customer support resolution |
-| **End-to-End Traceability (`M3`)** | Propagated `X-Correlation-Id` and W3C `traceparent` across every hop | Instant audit trail across synchronous and async flows |
-| **Automated Health & Readiness (`M4`)** | Continuous live/ready health checks and metrics | Zero-downtime deployments and proactive monitoring |
-| **Enterprise Security & Config Safety (`M5`)** | 12-Factor externalized configuration with zero hardcoded secrets | Environment consistency across dev, UAT, and production |
-| **Durable Schema & Audit Trail (`M6`)** | Versioned migrations + audit timestamps (`created_at`, `updated_at`) | Full compliance auditability and safe rollouts |
-| **Automated Quality Gate (`M7`)** | Automated unit + integration tests (`>= 80%` coverage) | High release confidence with fewer production defects |
-| **Executive Interactive Portal (`M8`)** | Top-searchable portal (`docs/ARCHITECTURE_PORTAL.html`) + Markdown guides | Board-ready visual storytelling in minutes |
+| **Clean Layered Architecture (`com.amsidh.mvc`)** | Strict controller ➔ service ➔ repository ➔ client isolation | Consistent structure across 100+ enterprise microservices |
+| **End-to-End Traceability (`Micrometer + OTel`)** | Trace & correlation propagation across HTTP, `@Async`, `CompletableFuture`, threads, and events | Instant root-cause visibility across every hop |
+| **PII-Safe JSON Logging** | Structured JSON logs (`uat/prod/k8s`) with full & partial PII masking | Compliance-ready audit streams without credential/PII exposure |
+| **Generic Error Envelope** | Uniform error JSON (`timestamp`, `status`, `error`, `errorCode`, `message`, `service`, `path`, `correlationId`) | Predictable consumer handling and zero leaked internals |
+| **Interactive Scalar & HTML Docs** | Live Scalar `/scalar` API UI + `/docs/ARCHITECTURE_PORTAL.html` | Self-service onboarding in minutes |
 
 ---
 
-## 🏗️ System Architecture
+## 🏗️ System Architecture & Visual Flows
 
-### High-Level Design (HLD)
 ```mermaid
-graph TD
-    Client(["Clients / Consumers"]) -->|"HTTPS / REST"| Edge["Edge / Auth / Rate Limiter"]
-    Edge -->|"Validated Request"| App["{SERVICE_NAME} Application"]
-    App -->|"Read / Write"| DB[("Primary Database")]
-    App -.->|"Cache"| Cache[("Redis Cache")]
-    App -.->|"Async Events"| Broker{{"Event Broker (Optional)"}}
-```
-
-### Low-Level Sequence Flow (LLD)
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Client as Client
-    participant Edge as Middleware / Gateway
-    participant Handler as Controller / Router
-    participant Service as Domain Service
-    participant DB as Database / Cache
-
-    Client->>Edge: Request [X-Correlation-Id]
-    Edge->>Handler: Authenticated & Validated Input
-    Handler->>Service: Execute Use Case
-    Service->>DB: Persist / Query State
-    DB-->>Service: Result
-    Service-->>Handler: Response DTO
-    Handler-->>Client: Uniform JSON Response (200 / 201 / 202)
+flowchart LR
+    Client(["Consumers / Gateway"]) -->|"HTTPS + X-Correlation-Id + traceparent"| App["{SERVICE_NAME} (:8080)"]
+    App -->|"Read / Write"| DB[("Database")]
+    App -.->|"Async Events"| Broker{{"Kafka / Broker"}}
 ```
 
 ---
 
-## 🔌 REST API & Event Catalog
+## 📦 Standardized Project Structure (`com.amsidh.mvc`)
 
-| Method | Endpoint | Purpose | Auth |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/health/ready` | Readiness & dependency check | Public |
-| `GET` | `/api/v1/{resource}` | `{Description}` | `{JWT / API Key / Public}` |
-| `POST` | `/api/v1/{resource}` | `{Description}` | `{JWT / API Key}` |
+All packages follow `com.amsidh.mvc.{SERVICE_SUBPACKAGE}`: `client`, `config`, `controller`, `dto`, `entity`, `exception`, `filter`, `repository`, `service`, `util`.
+YAML profiles: `application.yaml`, `application-dev.yaml`, `application-uat.yaml`, `application-prod.yaml`, and `src/test/resources/application-test.yaml`.
 
 ---
 
-## 🚀 Getting Started
+## 🔌 API Reference (Scalar UI) & Error Contract
 
-```bash
-# 1. Copy environment template
-cp .env.example .env
+- **Interactive Scalar API Docs**: `http://localhost:{PORT}/scalar` (OpenAPI spec at `/v3/api-docs`)
+- **Actuator Health & Metrics**: `http://localhost:{PORT}/actuator/health` & `/actuator/prometheus`
 
-# 2. Run locally (or via Docker Compose)
-docker compose up -d --build
+---
+
+## 🚀 Multi-Environment Setup Guides
+
+### 5.1 Local Windows Setup (PowerShell & Maven)
+```powershell
+# 1. Verify JDK 21 & Maven
+java -version
+mvn -version
+
+# 2. Configure env vars & start backing infra if needed
+Copy-Item .env.example .env
+
+# 3. Run unit & integration tests (uses application-test.yaml)
+mvn clean test
+
+# 4. Run locally with dev profile (skip Jib container build)
+$env:JIB_SKIP = "true"
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+### 5.2 Docker Compose Setup (with Jib Build & Toggle)
+```powershell
+# Option A: Build local container image using Jib (requires Docker Desktop)
+$env:JIB_SKIP = "false"
+mvn clean package -Pdocker-local
+
+# Option B: Build & push image to Docker Hub using env vars (never hardcode secrets!)
+$env:DOCKER_USERNAME = "<your-dockerhub-user>"
+$env:DOCKER_PASSWORD = "<your-dockerhub-token>"
+mvn clean package -Pdocker-push
+
+# Start full Docker Compose stack
+docker compose up -d
+docker compose ps
+```
+
+### 5.3 Kubernetes Setup (`k8s/` + Probes + HPA)
+```powershell
+# 1. Apply Namespace, ConfigMap, Secrets, Deployment, Service & HPA
+kubectl apply -f k8s/
+
+# 2. Watch rollout & check pods
+kubectl get pods -n {K8S_NAMESPACE}
+kubectl rollout status deployment/{SERVICE_NAME} -n {K8S_NAMESPACE}
+```
+
+### 5.4 Google Cloud (GCloud) Setup (Cloud Run / GKE)
+```powershell
+# 1. Authenticate & set active project/region
+gcloud auth login
+gcloud config set project {GCP_PROJECT_ID}
+gcloud config set run/region {GCP_REGION}
+
+# 2. Deploy container image to Cloud Run (or apply k8s/ to GKE cluster)
+gcloud run deploy {SERVICE_NAME} `
+  --image docker.io/{DOCKER_USER}/{SERVICE_NAME}:latest `
+  --platform managed `
+  --port {PORT} `
+  --set-env-vars SPRING_PROFILES_ACTIVE=prod `
+  --allow-unauthenticated
 ```
 
 ---
 
 ## ⚡ Performance & SLA Benchmarks
-
-> Populate this section ONLY with observed results from Agent 5's `k6` execution (label any baseline target clearly until measured).
-
-| Metric | Observed Result | Target SLA | Status |
-| :--- | :--- | :--- | :--- |
-| **Sustained Throughput** | `{MEASURED_RPS}` | `{TARGET_RPS}` | `{STATUS}` |
-| **P95 Latency** | `{MEASURED_P95}` | `{TARGET_P95}` | `{STATUS}` |
-| **P99 Latency** | `{MEASURED_P99}` | `{TARGET_P99}` | `{STATUS}` |
-| **Error Rate** | `{MEASURED_ERR}` | `< 0.01%` | `{STATUS}` |
+See [`.agents/guides/LOAD_TESTING_GUIDE.md`](.agents/guides/LOAD_TESTING_GUIDE.md) and [`docs/ARCHITECTURE_PORTAL.html`](docs/ARCHITECTURE_PORTAL.html) for Grafana k6 commands and audited SLA tables.

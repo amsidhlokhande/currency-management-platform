@@ -1,6 +1,6 @@
 # 🤝 Interactive User-Driver Protocol (1–2 Word Command Engine)
 
-> **Purpose**: Make the AI agent team act like an elite Principal Engineering squad that **collaborates interactively with you**—capturing your exact intent, adapting to **any stack** (`Java Spring Boot`, `Python FastAPI`, `Python Flask`, `Node/TS`, `Go`, `AI/RAG`), enforcing all **Must-Have** & **Good-to-Have** standards, and moving at lightning speed using **1–2 word answers** or short option codes.
+> **Purpose**: Make the AI agent team act like an elite Principal Java Spring Boot squad that **collaborates interactively with you**—capturing your exact business requirement, enforcing [`JAVA_SPRING_BOOT_STANDARD.md`](JAVA_SPRING_BOOT_STANDARD.md), and moving at lightning speed using **1–2 word answers** or short option codes.
 
 ---
 
@@ -39,9 +39,26 @@ You can steer the entire 5-agent framework using ultra-short replies:
 
 ---
 
-## 3. Phase 0: The 60-Second Rapid Intake Card
+## 3. Phase 0: Rapid Microservice Factory Intake
 
-When starting any **new requirement or project**, the Orchestrator presents this exact compact card (or an auto-detected confirmation if existing code is found):
+### Option A: Java Spring Boot Microservice Factory (Default When `.agents/` Is Dropped Into Any Service)
+Whenever `.agents/` is placed inside a new service directory and the user states the core business requirement, **Master 1 (`MASTER_ORCHESTRATOR_ARCHITECT.md`)** auto-proposes the 100-service standard ([`JAVA_SPRING_BOOT_STANDARD.md`](JAVA_SPRING_BOOT_STANDARD.md)) and presents:
+
+```text
+🚀 MICROSERVICE FACTORY INTAKE (Reply "defaults" / "go" or override in 1–2 words)
+
+1. Service Name & Port?          ➔ [auto-inferred from folder/prompt, e.g., "order-service :8090"]
+2. Primary DB & Cache?           ➔ [A] MySQL + Redis (Recommended)  [B] PostgreSQL + Redis  [C] H2 / None
+3. Async Messaging?              ➔ [A] Kafka + Outbox (Recommended)  [B] Sync REST Only  [C] RabbitMQ
+4. External Clients (`client/`)? ➔ [list downstream services or "none"]
+5. Mandatory Standards Applied   ➔ [Locked] com.amsidh.mvc.* | Filter/MDC | PII JSON Logs | Scalar (/scalar)
+                                   Micrometer OTel (Sync/Async/CompletableFuture) | Jib (DOCKER_* / JIB_SKIP)
+                                   Docs Portal (/docs HTML + README.md: Windows, Compose, K8s, GCloud)
+```
+
+### Option B: Custom Architecture / Non-Standard Override Card
+
+When customizing beyond the default Java Spring Boot template, Master 1 confirms overrides via:
 
 ```text
 🚀 PROJECT RAPID INTAKE (Reply with codes, 1–2 words, or "defaults")
@@ -75,7 +92,7 @@ If the user only said something broad like *"Build an inventory service"* or *"A
 
 ## 4. Universal "Must-Have & Good-to-Have" Feature Promise Matrix
 
-Once you answer the micro-questions, the agents **guarantee** implementation of every selected capability using the native idioms of your chosen stack ([`STACK_ADAPTERS.md`](STACK_ADAPTERS.md)).
+Once you answer the micro-questions, the agents **guarantee** implementation of every selected capability using [`JAVA_SPRING_BOOT_STANDARD.md`](JAVA_SPRING_BOOT_STANDARD.md).
 
 ### 4.1 Universal Must-Haves (Included by Default on All Projects)
 

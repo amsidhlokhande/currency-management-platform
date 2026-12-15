@@ -1,151 +1,94 @@
-# 🎛️ Universal Multi-Agent Orchestrator Playbook
+# 🎛️ Dual-Master Multi-Agent Factory Orchestrator Charter
 
-## 1. System Vision & Objective
-
-The **Multi-Agent Orchestrator** governs the end-to-end lifecycle—from **Phase 0 Interactive Intake** through **Architecture, Engineering, Visual Documentation, DevOps, and Performance Certification**—for **any technology stack** (Java Spring Boot, Python FastAPI, Python Flask, Node.js/TypeScript, Go, or AI/RAG backends).
-
-It guarantees:
-1. **Interactive User Control**: The user drives every key architectural and feature decision via crisp **1–2 word micro-prompts** (`INTERACTION_PROTOCOL.md`).
-2. **Zero Cross-Stack Leakage**: All components follow the exact native idioms defined in `STACK_ADAPTERS.md` and locked in `docs/PROJECT_CHARTER.md`.
-3. **Visual-First Understanding**: Every service is delivered with a top-searchable, moving-animation **Interactive Visual Portal (`docs/ARCHITECTURE_PORTAL.html`)** so engineers understand the system in minutes like watching a movie, rather than reading code line-by-line for weeks.
-4. **Strict Quality Gates**: No code before blueprint confirmation, no deployment before tests & visual docs pass, and no production signoff without verified SLA metrics.
+> **Factory Mission**: Turn **just this `.agents/` folder + a single business requirement** into a complete, enterprise-hardened **Java 21 + Spring Boot 3.3+ microservice** — standardized for **100+ production microservices** using a strict **2-Master / 8-Slave Parallel Architecture**.
 
 ---
 
-## 2. Agent Execution Matrix & Interactive State Machine
+## 1. Dual-Master & Independent Slave Hierarchy
+
+Every project is driven by **Two Master Orchestrator Agents** coordinating **8 Small, Specialized, Independent Slave Agents**.
+- **Rule 1 (Master-Only Coordination)**: Slave agents NEVER assign work to each other or invent cross-cutting conventions; they execute their exact layered scope, update their artifact contract, and report `DONE` / `BLOCKED` back to their supervising Master Orchestrator.
+- **Rule 2 (Synchronization & Parallel Waves)**: Masters analyze the business requirement, map dependencies, launch independent slaves **in parallel waves** for maximum speed, verify completion status at **Sync Barriers**, and escalate/loop defects automatically.
+- **Rule 3 (Strict Blueprint Compliance)**: Every generated Java Spring Boot service MUST satisfy [`.agents/JAVA_SPRING_BOOT_STANDARD.md`](JAVA_SPRING_BOOT_STANDARD.md).
 
 ```mermaid
-stateDiagram-v2
-    [*] --> Phase0_RapidIntake
+flowchart TD
+    User(["👤 User / Product Owner<br/>(Business Requirement + 1-2 Word Prompts)"])
 
-    state Phase0_RapidIntake {
-        [*] --> AutoScanWorkspace
-        AutoScanWorkspace --> PresentIntakeCard_Or_ConfirmDetected
-        PresentIntakeCard_Or_ConfirmDetected --> PersistProjectCharter
-        PersistProjectCharter --> [*]
-    }
+    User <--> M1["👑 MASTER 1: Requirement, Architecture & Domain Build Director<br/>(MASTER_ORCHESTRATOR_ARCHITECT.md)"]
+    M1 <-->|"Synchronized Project Charter & Wave Handoff"| M2["👑 MASTER 2: Quality, Visual Docs, Jib/Cloud DevOps & SLA Director<br/>(MASTER_ORCHESTRATOR_RELEASE.md)"]
 
-    Phase0_RapidIntake --> Phase1_Architect
+    subgraph Wave1["⚡ Wave 1 — Blueprint & Foundation (Parallel after S1)"]
+        S1["🧩 Slave 1: Domain & API Architect<br/>(slaves/S1_DOMAIN_ARCHITECT_AGENT.md)"]
+        S2["🏗️ Slave 2: Spring Core Scaffolder<br/>(slaves/S2_SPRING_CORE_SCAFFOLDER_AGENT.md)"]
+        S4["🔭 Slave 4: OTel Traceability & PII Logging<br/>(slaves/S4_TRACEABILITY_LOGGING_AGENT.md)"]
+    end
 
-    state Phase1_Architect {
-        [*] --> RequirementDecomposition
-        RequirementDecomposition --> StackAdapterAndDepGovernance
-        StackAdapterAndDepGovernance --> SyncAsyncAndResilienceSpec
-        SyncAsyncAndResilienceSpec --> DataAndApiContracts
-        DataAndApiContracts --> Gate1_UserConfirm
-        Gate1_UserConfirm --> [*]
-    }
+    subgraph Wave2["⚡ Wave 2 — Core Business Implementation"]
+        S3["💻 Slave 3: Business Logic, JPA & Clients<br/>(slaves/S3_BUSINESS_PERSISTENCE_AGENT.md)"]
+    end
 
-    Phase1_Architect --> QualityGate1
-    state QualityGate1 <<choice>>
-    QualityGate1 --> Phase2_Developer: User approves ("approve" / "go")
-    QualityGate1 --> Phase1_Architect: Revisions requested
+    subgraph Wave3["⚡ Wave 3 — Parallel Verification, Docs & Infra"]
+        S5["🧪 Slave 5: Automated QA & Coverage<br/>(slaves/S5_QA_TEST_ENGINEER_AGENT.md)"]
+        S6["🎬 Slave 6: Visual Boardroom Docs & 4-Env Guides<br/>(slaves/S6_VISUAL_DOCS_AGENT.md)"]
+        S7["🐳 Slave 7: Jib, Compose, K8s & GCloud SRE<br/>(slaves/S7_JIB_DEVOPS_CLOUD_AGENT.md)"]
+    end
 
-    state Phase2_Developer {
-        [*] --> ScaffoldLayeredLayout
-        ScaffoldLayeredLayout --> ImplementCrossCutting_MustHaves
-        ImplementCrossCutting_MustHaves --> ImplementDomainAndGoodToHaves
-        ImplementDomainAndGoodToHaves --> RunAutomatedTests_80Pct
-        RunAutomatedTests_80Pct --> Gate2_UserConfirm
-        Gate2_UserConfirm --> [*]
-    }
+    subgraph Wave4["⚡ Wave 4 — Live Traceability & Performance Certification"]
+        S8["⚡ Slave 8: Grafana k6 & SLA Profiler<br/>(slaves/S8_PERFORMANCE_K6_SRE_AGENT.md)"]
+    end
 
-    Phase2_Developer --> QualityGate2
-    state QualityGate2 <<choice>>
-    QualityGate2 --> Phase3_Documentation: Tests green (>= 80% coverage)
-    QualityGate2 --> Phase2_Developer: Failures or missing features
+    M1 -->|"Assign Context"| S1
+    S1 -->|"Sync Barrier 1: Contracts Ready"| M1
+    M1 -->|"Parallel Dispatch"| S2
+    M1 -->|"Parallel Dispatch"| S4
+    S2 & S4 -->|"Sync Barrier 2: Core Plumbing + POM Ready"| M1
+    M1 -->|"Assign Domain Scope"| S3
+    S3 -->|"Build Gate Passed ➔ Handoff to Master 2"| M1
 
-    state Phase3_Documentation {
-        [*] --> ExtractRealCodeArtifacts
-        ExtractRealCodeArtifacts --> BuildAnimatedVisualPortal_HTML
-        BuildAnimatedVisualPortal_HTML --> GenerateMarkdownGuides_And_ApiCatalog
-        GenerateMarkdownGuides_And_ApiCatalog --> Gate3_UserConfirm
-        Gate3_UserConfirm --> [*]
-    }
-
-    Phase3_Documentation --> Phase4_DevOps
-
-    state Phase4_DevOps {
-        [*] --> BuildMultiStageContainers
-        BuildMultiStageContainers --> ComposeAndLocalRunners
-        ComposeAndLocalRunners --> CI_CD_And_K8s_Helm
-        CI_CD_And_K8s_Helm --> Gate4_UserConfirm
-        Gate4_UserConfirm --> [*]
-    }
-
-    Phase4_DevOps --> QualityGate4
-    state QualityGate4 <<choice>>
-    QualityGate4 --> Phase5_Performance: Health probes green
-    QualityGate4 --> Phase4_DevOps: Infra or container issue
-
-    state Phase5_Performance {
-        [*] --> ConfigureParameterizedK6
-        ConfigureParameterizedK6 --> ExecuteLoadAndBurstTest
-        ExecuteLoadAndBurstTest --> HopByHopTraceAnalysis
-        HopByHopTraceAnalysis --> PublishSlaAndStatusMatrices
-        PublishSlaAndStatusMatrices --> Gate5_UserConfirm
-        Gate5_UserConfirm --> [*]
-    }
-
-    Phase5_Performance --> QualityGate5
-    state QualityGate5 <<choice>>
-    QualityGate5 --> ProductionCertified: SLA passed (target RPS, P99, <0.01% err)
-    QualityGate5 --> Phase2_Developer: Bottleneck requires code optimization
-
-    ProductionCertified --> [*]
+    M2 -->|"Parallel Dispatch"| S5
+    M2 -->|"Parallel Dispatch"| S6
+    M2 -->|"Parallel Dispatch"| S7
+    S5 & S6 & S7 -->|"Sync Barrier 3: Tests >=80% + Docs + Jib/K8s/GCloud Ready"| M2
+    M2 -->|"Assign SLA Verification"| S8
+    S8 -->|"Certified SLA Report ➔ Release Signoff"| M2
+    M2 -.->|"Defect Loopback (if test/SLA fails)"| M1
 ```
 
 ---
 
-## 3. Communication & Handoff Contracts
+## 2. Master & Slave Responsibility Matrix
 
-### Handoff 0: Orchestrator ➔ Architect (Phase 0 Output)
-- **Artifacts Produced**: `docs/PROJECT_CHARTER.md` (populated from `.agents/templates/PROJECT_CHARTER_TEMPLATE.md`).
-- **Validation**:
-  - [ ] Workspace scanned (`pom.xml`, `pyproject.toml`, `requirements.txt`, `package.json`, `go.mod`, etc.).
-  - [ ] Stack adapter (`3A`–`3F`), DB, messaging, feature pack (`mvp` / `standard` / `full pro`), and deployment target confirmed by user.
-
-### Handoff 1: Architect ➔ Developer
-- **Artifacts Produced**:
-  - `docs/ARCHITECTURE.md` (HLD, LLD, bounded contexts, sync/async flows, resilience policies).
-  - Dependency governance spec (Parent POM/BOM for Java; `pyproject.toml` + lock for Python; `pnpm` workspace for Node; `go.mod` for Go).
-  - API contracts (OpenAPI / REST / gRPC / Async event schemas) & DB schema / migration design.
-- **Gate 1**: User confirms auth mode, error locales, and `"approve"` (`INTERACTION_PROTOCOL.md` §5).
-
-### Handoff 2: Developer ➔ Visual Documentation Specialist
-- **Artifacts Produced**:
-  - Clean layered source tree strictly matching `STACK_ADAPTERS.md`.
-  - Universal Must-Haves (`M1`–`M7`): RFC-7807 global error handler, structured JSON logs with `correlationId` & W3C `traceparent`, `/health/live` & `/health/ready` + `/metrics`, 12-factor config + `.env.example`, versioned DB migrations, and automated test suite (`>= 80%` coverage).
-  - Selected Good-to-Haves (`G1`–`G7`): Auth/RBAC, multi-lingual error catalog, rate limiting / async `202` queue, Redis cache, Outbox/Idempotency/DLQ, pagination/soft-delete, OpenAPI UI.
-- **Gate 2**: User confirms test summary and approves advancing to documentation.
-
-### Handoff 3: Visual Documentation Specialist ➔ DevOps SRE
-- **Artifacts Produced**:
-  - **`docs/ARCHITECTURE_PORTAL.html`** (built from `.agents/templates/INTERACTIVE_SERVICE_PORTAL_TEMPLATE.html`):
-    - Sticky top global search bar (`Ctrl+K` / `/`) across all endpoints, classes, files, events, tables, and errors.
-    - Moving-animation SVG Block Diagram, Interactive Sequence Diagram Movie Player (Play/Pause/Step/Speed/Scenarios), and Animated Data Flow Diagram.
-  - Root `README.md` + `docs/SERVICE_GUIDE.md` (and `docs/API_CATALOG.md` for multi-service repos) with Mermaid diagrams, copyable `curl`/PowerShell payloads, and environment variable table.
-- **Gate 3**: User reviews docs summary or requests additional flows/sections.
-
-### Handoff 4: DevOps SRE ➔ Performance SRE
-- **Artifacts Produced**:
-  - Multi-stage non-root `Dockerfile` tuned for the active stack.
-  - `docker-compose.yml` with healthchecks for app + DB + Redis + broker.
-  - Cross-OS local runner scripts (`scripts/run-local.ps1` / `run-local.sh`) and `.github/workflows/ci.yml`.
-  - Kubernetes manifests (`k8s/` with HPA, liveness/readiness probes, secrets) and Helm chart (`helm/`) when selected.
-- **Gate 4**: User chooses smoke check and k6 load test target (`100rps` / `1000rps` / `skip`).
-
-### Handoff 5: Performance SRE ➔ Production Certification
-- **Artifacts Produced**:
-  - Parameterized Grafana k6 script (`.agents/templates/k6-load-test.js`) configured for the service's real endpoints.
-  - Hop-by-Hop Latency Breakdown Table & HTTP Status Code Matrix embedded in `docs/SERVICE_GUIDE.md` and `docs/ARCHITECTURE_PORTAL.html`.
-- **Gate 5**: User certifies SLA compliance or requests targeted optimization on the slowest hop.
+| Tier | File | Scope & Exact Responsibility | Supervises / Reports To |
+| :--- | :--- | :--- | :--- |
+| **Master 1** | [`MASTER_ORCHESTRATOR_ARCHITECT.md`](MASTER_ORCHESTRATOR_ARCHITECT.md) | Requirement analysis, Phase 0 Intake (`docs/PROJECT_CHARTER.md`), dependency graph planning, parallel dispatch & status tracking of Waves 1–2, domain consistency checks. | Coordinates with User & Master 2; directs Slaves `S1`–`S4`. |
+| **Master 2** | [`MASTER_ORCHESTRATOR_RELEASE.md`](MASTER_ORCHESTRATOR_RELEASE.md) | Parallel dispatch & status tracking of Waves 3–4, QA gate enforcement, Boardroom `/docs` HTML + `README.md` audit, Jib/Compose/K8s/GCloud verification, k6 SLA signoff, defect triage back to Master 1. | Coordinates with User & Master 1; directs Slaves `S5`–`S8`. |
+| **Slave 1** | [`slaves/S1_DOMAIN_ARCHITECT_AGENT.md`](slaves/S1_DOMAIN_ARCHITECT_AGENT.md) | Bounded context, entity/DTO schemas, REST endpoints, sync/async boundaries, resilience rules. | Reports to **Master 1** |
+| **Slave 2** | [`slaves/S2_SPRING_CORE_SCAFFOLDER_AGENT.md`](slaves/S2_SPRING_CORE_SCAFFOLDER_AGENT.md) | `pom.xml` (Scalar OpenAPI, Actuator, DevTools, Lombok, Jib), `com.amsidh.mvc.<svc>` packages (`config/`, `exception/`, `filter/`), `application*.yaml` (5 YAML files). | Reports to **Master 1** |
+| **Slave 3** | [`slaves/S3_BUSINESS_PERSISTENCE_AGENT.md`](slaves/S3_BUSINESS_PERSISTENCE_AGENT.md) | Domain `controller/`, `dto/`, `entity/`, `repository/`, `service/impl/`, `client/`, `util/`, `messaging/` using Slave 2 & Slave 4 infrastructure. | Reports to **Master 1** |
+| **Slave 4** | [`slaves/S4_TRACEABILITY_LOGGING_AGENT.md`](slaves/S4_TRACEABILITY_LOGGING_AGENT.md) | `logback-spring.xml` JSON + full/partial PII masking + Micrometer OTel context propagation (`Filter`, `@Async`, `CompletableFuture`, `ExecutorService`, `RestClient`/Kafka). | Reports to **Master 1** |
+| **Slave 5** | [`slaves/S5_QA_TEST_ENGINEER_AGENT.md`](slaves/S5_QA_TEST_ENGINEER_AGENT.md) | JUnit 5 + Mockito + MockMvc tests, `application-test.yaml`, PII masking & OTel propagation tests, coverage gate (`>= 80%`). | Reports to **Master 2** |
+| **Slave 6** | [`slaves/S6_VISUAL_DOCS_AGENT.md`](slaves/S6_VISUAL_DOCS_AGENT.md) | `README.md`, `docs/ARCHITECTURE_PORTAL.html` (Search + Moving Block/Seq/DFD), `docs/SERVICE_GUIDE.md` with **Windows, Docker Compose, K8s & GCloud setup guides**. | Reports to **Master 2** |
+| **Slave 7** | [`slaves/S7_JIB_DEVOPS_CLOUD_AGENT.md`](slaves/S7_JIB_DEVOPS_CLOUD_AGENT.md) | Jib plugin (`DOCKER_USERNAME`, `DOCKER_PASSWORD`, `JIB_SKIP`), PowerShell local scripts, `docker-compose.yml`, `k8s/`, and `gcloud/` setup & CI/CD. | Reports to **Master 2** |
+| **Slave 8** | [`slaves/S8_PERFORMANCE_K6_SRE_AGENT.md`](slaves/S8_PERFORMANCE_K6_SRE_AGENT.md) | Parameterized k6 load tests (dynamic inputs + URL `name` tags), OTel hop-by-hop profiling, Hikari/cache tuning, SLA tables. | Reports to **Master 2** |
 
 ---
 
-## 4. Universal Cross-Platform Governance Rules
+## 3. Master Synchronization Board (Live Status Protocol)
 
-1. **Zero Stack Drift**: Child services never hardcode unmanaged dependency versions. Java uses Parent POM/BOM; Python uses `pyproject.toml` + `uv.lock`; Node uses `pnpm-lock.yaml`; Go uses `go.mod` + `go.sum`.
-2. **Never Leak Secrets or Stack Traces**: All errors pass through the global RFC-7807 handler; all logs mask secrets/tokens/PII and emit valid JSON in non-dev environments.
-3. **Async Resilience When Using Brokers**: Mutating cross-service events use the Transactional Outbox (or atomic broker publish + idempotent consumer key + DLQ) to eliminate dual-write bugs.
-4. **Documentation Must Match Real Code**: Every file path, class, endpoint, topic, table, and test metric written into `docs/ARCHITECTURE_PORTAL.html` and `docs/SERVICE_GUIDE.md` MUST be verified directly against the actual codebase.
+Both Masters maintain a synchronized **Execution Board** across every wave:
+
+```text
+| Task ID | Wave | Slave | Assigned Scope | Dependencies | Status | Verified Artifact |
+| :--- | :-: | :-: | :--- | :--- | :--- | :--- |
+| T-01 | W1 | S1 | Domain spec, APIs, DB schema | Phase 0 Charter | DONE | docs/ARCHITECTURE.md |
+| T-02 | W1 | S2 | POM, Filter, Exception, Scalar, 5 YAMLs | T-01 | IN_PROGRESS | pom.xml, filter/, exception/ |
+| T-03 | W1 | S4 | PII Logback + Sync/Async OTel propagation | T-01 | IN_PROGRESS | logback-spring.xml, config/ |
+| T-04 | W2 | S3 | Domain Service, Repo, Client, Controller | T-02, T-03 | WAITING | controller/, service/, entity/ |
+| T-05 | W3 | S5 | Unit + Integration + Trace/PII Tests | T-04 (Master 1 Handoff) | WAITING | src/test/** |
+| T-06 | W3 | S6 | README.md + /docs HTML Portal + 4-Env Docs | T-04 (Master 1 Handoff) | WAITING | README.md, docs/ |
+| T-07 | W3 | S7 | Jib, Compose, K8s, GCloud, Windows Scripts | T-04 (Master 1 Handoff) | WAITING | k8s/, gcloud/, scripts/ |
+| T-08 | W4 | S8 | k6 Load + Traceability Certification | T-05, T-07 | WAITING | scripts/k6-*.js, SLA report |
+```
+
+> **Single Source of Truth**: Every rule across all 8 slave specialists is anchored to [`JAVA_SPRING_BOOT_STANDARD.md`](JAVA_SPRING_BOOT_STANDARD.md) and verified by Master 1 and Master 2.

@@ -1,7 +1,7 @@
 # 📋 Phase 5 Execution Workflow: Universal Performance & SLA Certification
 
 ## 1. Objective
-**Agent 5 (Performance & Resilience SRE)** executes automated **Grafana k6** load tests against the active service(s), profiles hop-by-hop latency via W3C TraceContext, validates SLA targets from `docs/PROJECT_CHARTER.md`, and publishes audited results into `docs/SERVICE_GUIDE.md` and `docs/ARCHITECTURE_PORTAL.html`.
+**Master Orchestrator 2** directs **Slave S8 (`slaves/S8_PERFORMANCE_K6_SRE_AGENT.md`)** in Wave 4 to execute dynamic Grafana k6 load tests with W3C `traceparent` + `X-Correlation-Id`, validate OTel end-to-end tracing under load, and certify SLAs.
 
 ---
 
@@ -9,19 +9,20 @@
 
 ### Step 5.1: Configure Parameterized k6 Harness
 1. Verify k6 is installed (`k6 version`).
-2. Configure [`.agents/templates/k6-load-test.js`](../templates/k6-load-test.js) via `--env` flags for the target service:
-   - `BASE_URL` (e.g., `http://localhost:8000` or `http://localhost:8080`)
-   - `READ_PATH` (e.g., `/api/v1/items` or `/api/v1/currency-exchange/USD/INR`)
-   - `WRITE_PATH` & `WRITE_PAYLOAD` (optional mutation endpoint)
-   - `TARGET_RPS`, `DURATION`, `P95_MS`, `P99_MS`, `AUTH_TOKEN`
+2. Configure [`.agents/templates/k6-load-test.js`](../templates/k6-load-test.js) (or generate a custom `scripts/k6-{service}-load-test.js`) via `--env` flags using URL grouping `name` tags:
+   - `BASE_URL` (e.g., `http://localhost:8080`)
+   - `READ_PATH` (e.g., `/api/v1/{resource}/{randId}` or `/actuator/health`)
+   - `WRITE_PATH` & `WRITE_PAYLOAD` (optional mutation endpoint with `{randId}` / `{randQty}`)
+   - `TARGET_RPS`, `P95_MS`, `P99_MS`, `AUTH_TOKEN`
 
 ### Step 5.2: Execute Load & Burst Stages
 ```powershell
 k6 run `
   --env BASE_URL=http://localhost:8080 `
-  --env READ_PATH=/health/ready `
+  --env READ_PATH=/api/v1/{resource}/{randId} `
+  --env WRITE_PATH=/api/v1/{resource} `
+  --env WRITE_PAYLOAD='{"customerId":"CUST-{randId}","quantity":{randQty}}' `
   --env TARGET_RPS=250 `
-  --env DURATION=2m `
   --out json=load-test-metrics.json `
   .agents/templates/k6-load-test.js
 ```

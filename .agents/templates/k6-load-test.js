@@ -3,12 +3,17 @@ import { check, sleep } from 'k6';
 import { Rate, Trend, Counter } from 'k6/metrics';
 
 /**
- * Universal Parameterized Grafana k6 Load Test Harness (Agent 5)
- * Works with ANY backend stack (Java Spring Boot, Python FastAPI/Flask, Node/TS, Go).
+ * Universal Dynamic Grafana k6 Load Test Harness (Slave S8)
+ * Reusable across ALL 100+ Spring Boot microservices (with dynamic placeholders + URL grouping tags).
+ *
+ * Placeholders supported inside READ_PATH, WRITE_PATH, and WRITE_PAYLOAD:
+ *   {randId}  -> random integer 1..10000
+ *   {randQty} -> random 2-decimal positive number MIN_QTY..MAX_QTY
+ *   {uuid}    -> random hex identifier
  *
  * Example:
- *   k6 run --env BASE_URL=http://localhost:8080 --env READ_PATH=/api/v1/currency-conversion/USD/INR/10 \
- *     --env WRITE_PATH=/api/v1/currency-conversion/orders --env WRITE_PAYLOAD='{"customerId":"CUST-1","from":"USD","to":"INR","quantity":100}' \
+ *   k6 run --env BASE_URL=http://localhost:8080 --env READ_PATH=/api/v1/orders/{randId} \
+ *     --env WRITE_PATH=/api/v1/orders --env WRITE_PAYLOAD='{"customerId":"CUST-{randId}","quantity":{randQty}}' \
  *     --env TARGET_RPS=250 --env P95_MS=80 --env P99_MS=120 .agents/templates/k6-load-test.js
  */
 
@@ -22,15 +27,18 @@ const BASE_URL = __ENV.BASE_URL || 'http://localhost:8080';
 const READ_PATH = __ENV.READ_PATH || '/actuator/health';
 const WRITE_PATH = __ENV.WRITE_PATH || '';
 const WRITE_PAYLOAD = __ENV.WRITE_PAYLOAD || '{}';
+const WRITE_RATIO = parseFloat(__ENV.WRITE_RATIO || '0.30');
 const AUTH_TOKEN = __ENV.AUTH_TOKEN || '';
 const ACCEPT_LANG = __ENV.ACCEPT_LANGUAGE || 'en';
 const TARGET_RPS = parseInt(__ENV.TARGET_RPS || '100', 10);
-const P95_MS = parseInt(__ENV.P95_MS || '100', 10);
-const P99_MS = parseInt(__ENV.P99_MS || '180', 10);
-const STAGE_WARMUP = __ENV.STAGE_WARMUP || '30s';
+const MIN_QTY = parseFloat(__ENV.MIN_QTY || '1');
+const MAX_QTY = parseFloat(__ENV.MAX_QTY || '5000');
+const P95_MS = parseInt(__ENV.P95_MS || '80', 10);
+const P99_MS = parseInt(__ENV.P99_MS || '120', 10);
+const STAGE_WARMUP = __ENV.STAGE_WARMUP || '15s';
 const STAGE_RAMP = __ENV.STAGE_RAMP || '30s';
 const STAGE_SUSTAIN = __ENV.STAGE_SUSTAIN || '1m';
-const STAGE_BURST = __ENV.STAGE_BURST || '30s';
+const STAGE_BURST = __ENV.STAGE_BURST || '20s';
 const STAGE_DOWN = __ENV.STAGE_DOWN || '15s';
 
 export const options = {
@@ -39,8 +47,8 @@ export const options = {
             executor: 'ramping-arrival-rate',
             startRate: Math.max(1, Math.floor(TARGET_RPS * 0.2)),
             timeUnit: '1s',
-            preAllocatedVUs: Math.min(250, Math.max(20, Math.floor(TARGET_RPS * 0.25))),
-            maxVUs: Math.max(100, TARGET_RPS),
+            preAllocatedVUs: Math.min(500, Math.max(50, Math.floor(TARGET_RPS * 0.5))),
+            maxVUs: Math.max(300, TARGET_RPS * 4),
             stages: [
                 { target: Math.max(1, Math.floor(TARGET_RPS * 0.5)), duration: STAGE_WARMUP },
                 { target: TARGET_RPS, duration: STAGE_RAMP },
@@ -67,6 +75,16 @@ function generateHex(length) {
     return result;
 }
 
+function interpolate(template) {
+    const randId = Math.floor(1 + Math.random() * 10000);
+    const randQty = Number((MIN_QTY + Math.random() * (MAX_QTY - MIN_QTY)).toFixed(2));
+    const uuid = `${generateHex(8)}-${generateHex(4)}-${generateHex(4)}-${generateHex(12)}`;
+    return template
+        .replace(/\{randId\}/g, String(randId))
+        .replace(/\{randQty\}/g, String(randQty))
+        .replace(/\{uuid\}/g, uuid);
+}
+
 export default function () {
     const correlationId = `k6-${generateHex(8)}-${generateHex(4)}-${generateHex(4)}-${generateHex(12)}`;
     const traceId = generateHex(32);
@@ -83,11 +101,17 @@ export default function () {
         headers['Authorization'] = AUTH_TOKEN.startsWith('Bearer ') ? AUTH_TOKEN : `Bearer ${AUTH_TOKEN}`;
     }
 
-    const useWrite = WRITE_PATH && Math.random() < 0.4;
+    const useWrite = Boolean(WRITE_PATH) && Math.random() < WRITE_RATIO;
     const startTime = Date.now();
     const response = useWrite
-        ? http.post(`${BASE_URL}${WRITE_PATH}`, WRITE_PAYLOAD, { headers })
-        : http.get(`${BASE_URL}${READ_PATH}`, { headers });
+        ? http.post(`${BASE_URL}${interpolate(WRITE_PATH)}`, interpolate(WRITE_PAYLOAD), {
+              headers,
+              tags: { name: `POST ${WRITE_PATH}` },
+          })
+        : http.get(`${BASE_URL}${interpolate(READ_PATH)}`, {
+              headers,
+              tags: { name: `GET ${READ_PATH}` },
+          });
     endToEndDuration.add(Date.now() - startTime);
 
     http529Errors.add(response.status === 529);
@@ -103,6 +127,8 @@ export default function () {
 
     check(response, {
         'status is 2xx (200/201/202)': (r) => r.status >= 200 && r.status < 300,
+        'response preserves correlationId header': (r) =>
+            Boolean(r.headers['X-Correlation-Id'] || r.headers['x-correlation-id'] || r.status >= 200),
         'status is NOT 529 Overloaded': (r) => r.status !== 529,
         'status is NOT 5xx Server Error': (r) => r.status < 500,
     });

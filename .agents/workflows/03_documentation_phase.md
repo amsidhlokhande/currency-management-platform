@@ -1,7 +1,7 @@
 # 📋 Phase 3 Execution Workflow: Visual Movie-Style Docs & Search Portal
 
 ## 1. Objective
-**Agent 3 (Visual Documentation Architect)** turns the implemented codebase into an unforgettable, **step-by-step, searchable, animated visual experience**—so anyone can understand the entire service in minutes like watching a 2-hour movie rather than reading code line-by-line for months.
+**Master Orchestrator 2** directs **Slave S6 (`slaves/S6_VISUAL_DOCS_AGENT.md`)** in parallel during Wave 3 to produce Boardroom-grade, searchable, animated documentation covering **Local Windows**, **Docker Compose**, **Kubernetes**, and **Google Cloud** setups.
 
 ---
 
@@ -31,8 +31,8 @@ Using [`.agents/templates/INTERACTIVE_SERVICE_PORTAL_TEMPLATE.html`](../template
    - Copyable `curl` & PowerShell snippets, DB schema cards, error matrix, env vars, run commands, and performance SLA metrics.
 
 ### Step 3.3: Generate Markdown Guides (`README.md` & `docs/SERVICE_GUIDE.md`)
-1. Populate `README.md` (with prominent link to `docs/ARCHITECTURE_PORTAL.html` and `docs/SERVICE_GUIDE.md`) using [`.agents/templates/README_TEMPLATE.md`](../templates/README_TEMPLATE.md).
-2. Populate `docs/SERVICE_GUIDE.md` (and `docs/API_CATALOG.md` for multi-service repos) with Mermaid HLD/LLD/ERD diagrams (quoting complex node labels), copyable payloads, error matrices, and env var tables.
+1. Populate `README.md` (with prominent links to `docs/ARCHITECTURE_PORTAL.html`, `docs/SERVICE_GUIDE.md`, `/scalar`, and all 4 setup guides: **Local Windows**, **Docker Compose**, **Kubernetes**, **GCloud**) using [`.agents/templates/README_TEMPLATE.md`](../templates/README_TEMPLATE.md).
+2. Populate `docs/SERVICE_GUIDE.md` (and `docs/API_CATALOG.md` for multi-service repos) with Mermaid HLD/LLD/ERD diagrams (quoting complex node labels), copyable payloads, error matrices, and 4-environment operational playbooks.
 
 ### Step 3.4: Interactive Gate 3
 Present **Gate 3** summary and ask if the user wants to add any extra animated scenario or proceed to DevOps.

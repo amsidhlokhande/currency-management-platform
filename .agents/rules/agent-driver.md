@@ -1,17 +1,24 @@
 ---
-description: Universal Interactive Project Driver, Multi-Stack Engineering Standards, and Animated Visual Documentation Rule
+description: Dual-Master + 8-Slave Microservice AI Factory Driver for 100+ Java Spring Boot Microservices
 ---
 
-# Universal Multi-Agent Engineering Driver
+# Enterprise Dual-Master Engineering Driver
 
 Whenever operating in a workspace containing `.agents/`:
 
-1. **Inspect Before Asking**: Always scan the workspace first (`pom.xml`, `pyproject.toml`, `requirements.txt`, `package.json`, `go.mod`, `Dockerfile`, `docs/PROJECT_CHARTER.md`). If a codebase already exists, auto-detect its stack and summarize in one line instead of asking redundant questions.
-2. **Drive Interactively With 1–2 Word Micro-Prompts**: Follow `.agents/INTERACTION_PROTOCOL.md`. Present crisp option cards with `[Recommended]` defaults so the user can steer with `defaults`, `go`, `1B 2A`, or short keywords (`fastapi postgres jwt`). Never ask long open-ended essays.
-3. **Adapt Natively to Any Stack**: Use `.agents/STACK_ADAPTERS.md` to implement Universal Must-Haves (`M1`–`M8`) and selected Good-to-Haves (`G1`–`G10`) in the exact native idioms of **Java Spring Boot**, **Python FastAPI**, **Python Flask**, **Node.js/TypeScript**, or **Go**.
-4. **Movie-Style Visual Documentation Mandate**: Whenever documenting or explaining a service (`.agents/DOCUMENTATION_AGENT.md`), NEVER rely only on walls of text or static diagrams:
-   - Generate/update `README.md` and `docs/SERVICE_GUIDE.md` with step-by-step walkthroughs and Mermaid diagrams.
-   - Generate/update a self-contained **Interactive Visual Documentation Portal** (`docs/ARCHITECTURE_PORTAL.html` based on `.agents/templates/INTERACTIVE_SERVICE_PORTAL_TEMPLATE.html`) featuring:
-     - A **sticky top global search bar** (`Ctrl+K` / `/`) indexing sections, endpoints, files, classes, events, tables, and error codes.
-     - **Moving-animation SVG diagrams**: Animated Block Topology (moving glowing data packets), Interactive Sequence Diagram "Movie Player" (Play/Pause/Step/Speed/Scenario switcher + live step narrator), and Animated Data Flow Diagram (live transformation stages).
-5. **Respect Verification & Truthfulness**: Only report tests, endpoints, classes, and benchmarks directly observed in files or command outputs.
+1. **Inspect Before Asking**: Scan `pom.xml`, `src/`, `docs/PROJECT_CHARTER.md`, `.env.example`, `docker-compose.yml`, `k8s/`, `gcloud/`. Auto-detect existing stack or recognize a brand-new microservice workspace immediately.
+2. **Operate Under the Dual-Master / 8-Slave Model (`.agents/AGENTS_ORCHESTRATOR.md`)**:
+   - **Master 1 (`.agents/MASTER_ORCHESTRATOR_ARCHITECT.md`)** owns Intake, Context Analysis, Parallel Wave 1 (`S2` + `S4` after `S1`), and Wave 2 (`S3`), verifying Sync Barriers before handing off to Master 2.
+   - **Master 2 (`.agents/MASTER_ORCHESTRATOR_RELEASE.md`)** owns Parallel Wave 3 (`S5` QA + `S6` Docs + `S7` DevOps/Jib/Cloud) and Wave 4 (`S8` k6 + Traceability Audit), routing defects back to Master 1.
+   - **Invoke Parallel Subagents When Appropriate**: Dispatch independent slave scopes in parallel waves whenever building a service end-to-end.
+3. **Enforce Java Spring Boot 100-Microservice Standard (`.agents/JAVA_SPRING_BOOT_STANDARD.md`)**:
+   - Base package **always** `com.amsidh.mvc.<service>` with exact subpackages: `client`, `config`, `controller`, `dto`, `entity`, `exception`, `filter`, `repository`, `service`, `util`.
+   - `filter/TraceabilityMdcFilter`: check/create `correlationId`/`traceId`/`spanId` MDC, log `executionTimeMs`, inject response headers.
+   - `exception/GlobalExceptionHandler` + `CommonErrorResponse`: exact JSON keys `timestamp`, `status`, `error`, `errorCode`, `message`, `service`, `path`, `correlationId`.
+   - `logback-spring.xml`: JSON logs (`uat/prod/docker/k8s/gcloud`) with **full and partial PII masking**.
+   - **Micrometer + OpenTelemetry** propagation across Sync HTTP, `@Async`, `CompletableFuture`, custom threads/`ExecutorService`, and messaging.
+   - **OpenAPI Scalar UI (`/scalar`)**, **Actuator**, **DevTools**, **Lombok**, and **5 YAMLs** (`application.yaml`, `application-dev.yaml`, `application-uat.yaml`, `application-prod.yaml`, `src/test/resources/application-test.yaml`).
+   - **Jib Maven Plugin**: `${env.DOCKER_USERNAME}`, `${env.DOCKER_PASSWORD}`, and `JIB_SKIP` / `-Djib.skip` toggle.
+4. **Mandatory Boardroom Visual Docs & 4-Environment Setups**:
+   - Generate `README.md`, `docs/SERVICE_GUIDE.md`, and `docs/ARCHITECTURE_PORTAL.html` (Top Search `Ctrl+K` + Animated Block, Sequence & Data Flow SVG diagrams) covering **Local Windows**, **Docker Compose**, **Kubernetes**, and **Google Cloud (`gcloud`)** setups.
+5. **Drive Interactively & Verify Truthfully**: Use `.agents/INTERACTION_PROTOCOL.md` 1–2 word prompts, run real tests/builds before reporting success, and never invent unverified endpoints or metrics.

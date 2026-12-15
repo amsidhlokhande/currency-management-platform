@@ -1,7 +1,7 @@
 # 📋 Phase 4 Execution Workflow: Universal DevOps & Cloud Automation
 
 ## 1. Objective
-**Agent 4 (DevOps & Platform SRE)** packages, automates, and deploys the service(s) for the deployment targets chosen in `docs/PROJECT_CHARTER.md`—supporting any stack cleanly.
+**Master Orchestrator 2** directs **Slave S7 (`slaves/S7_JIB_DEVOPS_CLOUD_AGENT.md`)** in parallel during Wave 3 to configure Google **Jib Maven Plugin** (`DOCKER_USERNAME`, `DOCKER_PASSWORD`, `JIB_SKIP` toggle) plus **Local Windows**, **Docker Compose**, **Kubernetes**, and **Google Cloud (`gcloud`)** automation.
 
 ---
 
@@ -11,13 +11,14 @@
 1. Create `.env.example` and local runner scripts (`scripts/run-local.ps1` and/or `scripts/run-local.sh` + `stop-local.ps1`).
 2. Boot required backing containers (DB, Redis, Kafka/RabbitMQ) and start the app using the stack's native command (`mvn`/`java -jar`, `uvicorn`, `gunicorn`, `pnpm start`, `go run`).
 
-### Step 4.2: Multi-Stage Non-Root `Dockerfile`
-1. Create a minimal, non-root multi-stage `Dockerfile` matching the stack in `STACK_ADAPTERS.md` (or configure Jib for Java multi-module repos).
-2. Add `.dockerignore` to exclude `.git`, caches, virtualenvs, and `node_modules`.
+### Step 4.2: Google Jib Containerization (`DOCKER_USERNAME`, `DOCKER_PASSWORD`, `JIB_SKIP`)
+1. Configure `jib-maven-plugin` in `pom.xml` reading Docker Hub credentials from `${env.DOCKER_USERNAME}` / `${env.DOCKER_PASSWORD}` and toggleable via `JIB_SKIP=true` or `-Djib.skip=true`.
+2. Add Windows helper `scripts/build-jib.ps1` supporting `-Pdocker-local` and `-Pdocker-push`.
 
-### Step 4.3: Docker Compose Stack (`docker-compose.yml`)
-1. Define app service(s) + backing infra (DB, Redis, Broker) with explicit `healthcheck` definitions and `depends_on: condition: service_healthy`.
-2. Add CPU/memory resource limits and expose health/metrics ports.
+### Step 4.3: Docker Compose, Kubernetes & Google Cloud (`gcloud/`)
+1. **Docker Compose**: Define service(s) + backing DB/Redis/Kafka/OTel with `healthcheck` and `depends_on: condition: service_healthy`.
+2. **Kubernetes (`k8s/`)**: Namespace, ConfigMap, Secret, Deployment (`/actuator/health/liveness` & `/readiness`), Service, and HPA.
+3. **Google Cloud (`gcloud/`)**: `gcloud/deploy-cloudrun.ps1` / GKE manifests with Cloud SQL & Secret Manager env wiring.
 
 ### Step 4.4: CI/CD, Kubernetes & Helm (When Selected in Charter)
 1. Create `.github/workflows/ci.yml` running lint, unit/integration tests (`>= 80%`), and Docker build check.

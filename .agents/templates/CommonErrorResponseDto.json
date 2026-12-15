@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "CommonErrorResponseDto",
-  "description": "Standard RFC-7807 Compliant Multi-Lingual Error Response Template",
+  "title": "CommonErrorResponse",
+  "description": "Standard Generic Error Response Template Across All 100+ Java Spring Boot Microservices",
   "type": "object",
   "required": [
     "timestamp",
@@ -17,7 +17,7 @@
     "timestamp": {
       "type": "string",
       "format": "date-time",
-      "example": "2026-11-17T00:15:30.125Z"
+      "example": "2026-12-15T11:30:00.125Z"
     },
     "status": {
       "type": "integer",
@@ -29,20 +29,20 @@
     },
     "errorCode": {
       "type": "string",
-      "example": "ERR_EXCHANGE_NOT_FOUND"
+      "example": "ERR_RESOURCE_NOT_FOUND"
     },
     "message": {
       "type": "string",
-      "description": "Localized message resolved from Error_Message_Catalog based on Accept-Language",
-      "example": "दिलेल्या चलन जोडीसाठी विनिमय दर सापडला नाही: USD ते INR"
+      "description": "Human-readable (or localized via Accept-Language) error description",
+      "example": "Requested resource was not found for id: ORD-1001"
     },
     "service": {
       "type": "string",
-      "example": "currency-exchange-service"
+      "example": "order-management-service"
     },
     "path": {
       "type": "string",
-      "example": "/api/v1/currency-exchange/USD/INR"
+      "example": "/api/v1/orders/ORD-1001"
     },
     "correlationId": {
       "type": "string",
@@ -51,7 +51,7 @@
     },
     "remediationHint": {
       "type": "string",
-      "example": "Verify that the currency codes are supported and correctly capitalized."
+      "example": "Verify the identifier and retry."
     },
     "validationErrors": {
       "type": "array",

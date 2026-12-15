@@ -1,7 +1,7 @@
 # 📋 Phase 1 Execution Workflow: Universal Architecture & Blueprint
 
 ## 1. Objective
-**Agent 1 (Principal Architect)** converts the confirmed `docs/PROJECT_CHARTER.md` into a production-ready `docs/ARCHITECTURE.md` tailored to the user's chosen stack (`STACK_ADAPTERS.md`), enforcing clean boundaries, dependency governance, resilience, and security.
+**Master Orchestrator 1** directs **Slave S1 (`slaves/S1_DOMAIN_ARCHITECT_AGENT.md`)** to convert `docs/PROJECT_CHARTER.md` into `docs/ARCHITECTURE.md` enforcing [`JAVA_SPRING_BOOT_STANDARD.md`](../JAVA_SPRING_BOOT_STANDARD.md) (`com.amsidh.mvc.<service>`, Scalar OpenAPI, Jib, OTel traceability, and `CommonErrorResponse` 8-key error contract).
 
 ---
 
@@ -9,7 +9,7 @@
 
 ### Step 1.1: Pre-Flight Charter & Stack Check
 1. Read `docs/PROJECT_CHARTER.md` (if missing, run **Phase 0 Rapid Intake** in `INTERACTION_PROTOCOL.md`).
-2. Look up the active stack adapter (`3A` Spring Boot, `3B` FastAPI, `3C` Flask, `3D` Node/TS, `3E` Go, `3F` AI/RAG) in `.agents/STACK_ADAPTERS.md`.
+2. Enforce [`JAVA_SPRING_BOOT_STANDARD.md`](../JAVA_SPRING_BOOT_STANDARD.md) (`com.amsidh.mvc.<service>`, Scalar OpenAPI, Jib, OTel traceability, PII JSON logging, and 8-key `CommonErrorResponse`).
 
 ### Step 1.2: Bounded Contexts & Sync/Async Boundaries
 1. Define system modules or microservices, ports, and responsibilities.

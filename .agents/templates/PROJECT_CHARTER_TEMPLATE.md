@@ -18,7 +18,7 @@
 | :--- | :--- | :--- |
 | **Project / Domain Name** | `{PROJECT_NAME}` | `{SHORT_DESCRIPTION}` |
 | **Architecture Style** | `{Modular Monolith / Microservices / Single API / Full-Stack / CLI-Worker}` | `{DETAILS}` |
-| **Tech Stack & Adapter** | `{3A Spring Boot / 3B FastAPI / 3C Flask / 3D Node-TS / 3E Go / 3F AI-RAG}` | See `.agents/STACK_ADAPTERS.md` |
+| **Tech Stack & Standard** | `Java 21 + Spring Boot 3.3+ (com.amsidh.mvc.<svc>)` | See `.agents/JAVA_SPRING_BOOT_STANDARD.md` |
 | **Primary DB & Cache** | `{PostgreSQL + Redis / MySQL + Redis / MongoDB + Redis / SQLite / None}` | `{DETAILS}` |
 | **Async / Event Messaging** | `{None / Apache Kafka / RabbitMQ / Redis Streams-Celery / Cloud Queue}` | `{TOPICS_OR_QUEUES}` |
 | **Feature Pack Level** | `{full pro / standard / mvp}` | `{DETAILS}` |
@@ -60,9 +60,9 @@
 - [ ] `G4` Distributed Caching & Read Optimization: `{redis-cache / local-cache / none}`
 - [ ] `G5` Event-Driven Resilience (Outbox / Idempotency / DLQ): `{enabled / skipped}`
 - [ ] `G6` Pagination, Filtering & Soft Delete: `{enabled / skipped}`
-- [ ] `G7` API Versioning & OpenAPI/Swagger UI: `{enabled / skipped}`
-- [ ] `G8` Security Hardening Pack (CORS, Headers, Non-root Docker): `{enabled / skipped}`
-- [ ] `G9` CI/CD & Multi-Target DevOps (`Compose / K8s / Helm`): `{targets}`
+- [ ] `G7` OpenAPI 3 + Scalar UI (`/v3/api-docs` & `/scalar`): `{enabled / skipped}`
+- [ ] `G8` Security Hardening & Full/Partial PII Log Masking: `{enabled / skipped}`
+- [ ] `G9` Google Jib (`DOCKER_USERNAME`/`PASSWORD`/`JIB_SKIP`) & 4-Env Ops (`Windows / Compose / K8s / GCloud`): `{targets}`
 - [ ] `G10` k6 Load Testing & Hop-by-Hop SLA Matrix: `{Target RPS, P99 ms}`
 
 ---
